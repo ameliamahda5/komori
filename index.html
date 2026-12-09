@@ -4,7 +4,40 @@
 <title>Komori – Belajar Bahasa Jepang</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#140e20">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* Boot: pasang tema + palet terakhir dari localStorage sebelum cat pertama, dan tahan tampilan
+   sampai semua CSS tambahan (yang ada di bawah <body>) selesai terbaca. Mencegah "kilatan tampilan lama". */
+(function(){
+ var d=document.documentElement,t='dark',p='komori',T,P;
+ try{
+  var b=JSON.parse(localStorage.getItem('komori-boot')||'null');
+  if(b){t=b.t==='light'?'light':'dark';if(b.p)p=String(b.p).replace(/[^a-z]/g,'')||'komori'}
+  else{var s=JSON.parse(localStorage.getItem('nihongo-v1')||'null');
+   if(s&&s.set){t=(s.set.nxd&&s.set.theme==='light')?'light':'dark';if(s.set.pal)p=String(s.set.pal).replace(/[^a-z]/g,'')||'komori'}}
+ }catch(e){}
+ T=t;P=p;d.setAttribute('data-theme',t);d.setAttribute('data-pal',p);
+ var BG={komori:['#faf5ff','#17121f'],sakura:['#fbf2f7','#140e20'],matcha:['#f1f7ef','#0f1a14'],laut:['#f0f6ff','#0d1424'],senja:['#fff3ea','#1c1115']};
+ var c=(BG[p]||BG.komori)[t==='dark'?1:0],dot=t==='dark'?'#ffffff55':'#00000033';
+ var st=document.createElement('style');st.id='boot-hide';
+ st.textContent='html:not(.rdy){background:'+c+'}html:not(.rdy) body{opacity:0}'
+  +'html:not(.rdy)::after{content:"";position:fixed;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:'+dot+';animation:bootp .9s ease-in-out infinite alternate}'
+  +'@keyframes bootp{to{transform:scale(1.9);opacity:.3}}';
+ document.head.appendChild(st);
+ var done=0;
+ window.__komoriReady=function(){
+  if(done)return;done=1;
+  /* skrip awal (draw pertama dari data bawaan) sempat menimpa tema/palet; kembalikan ke nilai boot */
+  d.setAttribute('data-theme',T);d.setAttribute('data-pal',P);
+  d.removeAttribute('data-skin');            /* skin lama "pop" tidak dipakai lagi setelah draw pertama */
+  var go=function(){d.classList.add('rdy');setTimeout(function(){var e=document.getElementById('boot-hide');if(e)e.remove()},50)};
+  try{Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,900)})]).then(go,go)}catch(e){go()}
+ };
+ setTimeout(function(){if(window.__komoriReady)window.__komoriReady()},2500); /* pengaman */
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#fff8ec;--cd:#fffefb;--ink:#2c2f48;--mut:#7b7d96;--ln:#efe4cf;--ac:#4a4fa3;--p1:#d3ebd9;--p2:#e0dbf7;--p3:#fbeab0;--p4:#d1e7f5;--p5:#f9d6dc;--ok:#8fd6b0;--bad:#f2a0a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b2e;--cd:#25274a;--ink:#f3f1ff;--mut:#a5a8cf;--ln:#34376a;--ac:#9fa4ff;--p1:#2f4d3f;--p2:#3d3a6b;--p3:#5b4d1e;--p4:#2d4a62;--p5:#5c3340;--ok:#2f7a57;--bad:#8a3a3a}}
@@ -3383,6 +3416,73 @@ html body .opt:disabled{opacity:1}
  const d=draw;draw=function(){const r=d.apply(this,arguments);try{richify()}catch(e){}return r};
  try{richify()}catch(e){}
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+
+<style id="lg-layout">
+/* ===== Layar besar: tablet & laptop (>= 820px). HP tidak berubah. ===== */
+@media(min-width:600px) and (max-width:819px){
+ html body .wrap{max-width:680px}
+}
+@media(min-width:820px){
+ html{font-size:106.25%}                                   /* semua ukuran rem ikut naik ~6% */
+ html body{font-size:.9375rem;padding-left:118px;padding-right:20px}
+ /* menu samping: pil melayang di tengah-kiri, bukan kolom setinggi layar */
+ html body #bn{left:20px!important;right:auto!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;width:78px!important;height:auto!important;
+  flex-direction:column!important;justify-content:flex-start!important;gap:6px!important;
+  padding:10px 7px!important;border:1px solid var(--gb,var(--ln))!important;border-radius:30px!important;
+  background:var(--glass,color-mix(in srgb,var(--cd) 92%,transparent))!important;
+  box-shadow:0 20px 44px -14px rgba(90,60,140,.45)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+ html body #bn button{flex:none!important;width:100%;padding:11px 0 8px!important;border-radius:22px}
+ html body .wrap{max-width:780px;margin:0 auto;padding:0 16px 80px}
+ html body #hd{margin:0 -16px}
+ html body #fab{left:auto!important;right:28px!important;bottom:28px!important}
+ html body #pm{right:28px!important;bottom:84px!important}
+ html body #waFloat{right:28px!important;bottom:140px!important}
+ html body.hasnav #fab,html body.hasnav #pm{bottom:auto}
+ html body.hasnav #fab{bottom:28px!important}
+ html body.hasnav #pm{bottom:84px!important}
+}
+@media(min-width:1100px){
+ html body .wrap{max-width:900px}
+ html body[data-v=home] .wrap,html body[data-v=study] .wrap,html body[data-v=prof] .wrap,
+ html body[data-v=pkt] .wrap,html body[data-v=misi] .wrap,html body[data-v=arena] .wrap{max-width:1040px}
+ /* beranda: kartu ringkasan jadi 3 kolom */
+ html body[data-v=home] .hg{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ html body[data-v=home] .hg>.wide{grid-column:1/-1}
+ html body[data-v=home] .nx-eps .card,html body[data-v=home] .nx-eps>*{flex:0 0 220px}
+ html body[data-v=home] .nx-sr{gap:22px}
+ /* daftar menu panjang (belajar, paket, misi, game): dua kolom */
+ html body[data-v=study] main .pst,html body[data-v=arena] main .pst{margin-top:0}
+ html body[data-v=arena] main,html body[data-v=misi] main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+ html body[data-v=arena] main>*:not(.pst):not(.card),html body[data-v=misi] main>*:not(.pst):not(.card){grid-column:1/-1}
+}
+@media(min-width:1500px){
+ html{font-size:112.5%}
+ html body .wrap{max-width:980px}
+ html body[data-v=home] .wrap,html body[data-v=study] .wrap,html body[data-v=prof] .wrap,
+ html body[data-v=pkt] .wrap,html body[data-v=misi] .wrap,html body[data-v=arena] .wrap{max-width:1180px}
+}
+/* chat Yuki & pesan: manfaatkan tinggi layar */
+@media(min-width:820px){
+ html body[data-v=im] .wrap,html body[data-v=thread] .wrap,html body[data-v=partnerchat] .wrap{max-width:860px}
+}
+@media(min-width:820px) and (orientation:landscape) and (max-height:620px){
+ html body #bn{padding:6px 5px!important;gap:2px!important}
+ html body #bn button{padding:6px 0 4px!important}
+}
+</style>
+<script id="boot-finish">
+/* simpan tema+palet aktif supaya buka berikutnya langsung benar, lalu tampilkan halaman */
+(function(){
+ var d=document.documentElement;
+ function save(){try{localStorage.setItem('komori-boot',JSON.stringify({t:d.getAttribute('data-theme')==='light'?'light':'dark',p:d.getAttribute('data-pal')||'komori'}))}catch(e){}}
+ try{new MutationObserver(save).observe(d,{attributes:true,attributeFilter:['data-theme','data-pal']})}catch(e){}
+ addEventListener('pagehide',save);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')save()});
+ setTimeout(save,6000);
+ if(window.__komoriReady)window.__komoriReady();
 })();
 </script>
 </body></html>

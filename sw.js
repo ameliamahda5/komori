@@ -1,7 +1,7 @@
 // Service worker Komori: halaman selalu diambil dari jaringan lebih dulu,
 // jadi pembaruan index.html langsung terbaca. Cache hanya untuk cadangan offline.
-const CACHE = 'komori-v2';
-const SHELL = ['./', './index.html', './manifest.json'];
+const CACHE = 'komori-v3';
+const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
