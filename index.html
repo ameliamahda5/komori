@@ -433,7 +433,7 @@ function toHira(s){s=(s||'').toLowerCase().replace(/ā/g,'aa').replace(/ī/g,'ii
  if(c==='n'&&(!n||!'aiueoy'.includes(n))){o+='ん';i++;continue}
  if((c===n&&!'aiueon'.includes(c))||(c==='t'&&n==='c')){o+='っ';i++;continue}
  let k=0;for(const L of [3,2,1]){const x=s.substr(i,L);if(RM[x]){o+=RM[x];i+=L;k=1;break}}if(!k)i++}return o}
-const hasK=v=>/[一-龥々]/.test(v.j||''),hr=v=>v.h||toHira(v.r),rd=v=>hasK(v)?hr(v):v.r;
+const hasK=v=>/[一-龥々]/.test(v.j||''),hr=v=>v.h||(/[\u3040-\u30ff]/.test(v.r||'')?kh(v.r).replace(/\s+/g,''):toHira(v.r)),rd=v=>hasK(v)?hr(v):v.r;
 const FG=()=>S.set.fg!==0;
 function fur(j,h){j=j||'';h=(h||'').trim();const KR=/[一-龥々]/;if(!KR.test(j)||!h)return esc(j);
  const ps=j.split(/([一-龥々]+)/).filter(x=>x!==''),re=new RegExp('^'+ps.map(x=>KR.test(x)?'(.+?)':kh(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$'),m=kh(h).match(re);
