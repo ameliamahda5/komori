@@ -456,7 +456,23 @@ CATS=[['Angka','🔢',null],
 ['Kata kerja','🏃',(m,j)=>KV(m)||/[うくぐすつぬぶむる]$/.test(j)],
 ['Sifat','✨',(m,j)=>SK(m)||(/[ぁ-ん]い$/.test(j)&&j.length>=3)],
 ['Lainnya','🧩',null]];
-function cat(v){if(v.cg)return v.cg;if(typeof v.c==='string'&&v.c)return v.c;const j=v.j||'',m=(v.m||'').toLowerCase();if(/^[0-9０-９一二三四五六七八九十百千万〇]+$/.test(j)||NUMW(m))return 'Angka';for(const c of CATS)if(c[2]&&c[2](m,j))return c[0];return 'Lainnya'}
+function cat(v){return canonCat(cat0(v))}
+let CMAP=null;
+const ckey=n=>String(n==null?'':n).trim().replace(/\s+/g,' ').toLowerCase();
+function buildCmap(){const m={},add=n=>{n=String(n==null?'':n).trim().replace(/\s+/g,' ');if(!n)return;const k=n.toLowerCase();if(!m[k])m[k]=n};
+ CATS.forEach(c=>add(c[0]));(S.cats||[]).forEach(c=>add(c&&c.n));
+ S.vocab.forEach(v=>{if(typeof v.cg==='string')add(v.cg);if(typeof v.c==='string')add(v.c)});CMAP=m}
+function canonCat(n){if(typeof n!=='string'||!n)return n;if(!CMAP)buildCmap();return CMAP[ckey(n)]||n}
+function mergeCats(){try{
+ CMAP=null;buildCmap();let ch=false;const seen={},out=[],bi=new Set(CATS.map(c=>ckey(c[0])));
+ (S.cats||[]).forEach(c=>{const n0=String(c&&c.n||''),k=ckey(n0);if(!k){ch=true;return}
+  if(bi.has(k)){ch=true;return}                                   /* sama dengan kategori bawaan: lebur ke bawaan */
+  if(seen[k]){ch=true;const e=seen[k];if((!e.e||e.e==='🏷️')&&c.e&&c.e!=='🏷️')e.e=c.e;return}
+  const can=CMAP[k];if(can!==n0)ch=true;const o=Object.assign({},c,{n:can});seen[k]=o;out.push(o)});
+ if(ch)S.cats=out;
+ S.vocab.forEach(v=>{if(v.pub)return;['cg','c'].forEach(f=>{if(typeof v[f]==='string'&&v[f]){const can=CMAP[ckey(v[f])];if(can&&can!==v[f]){v[f]=can;ch=true}}})});
+ if(ch)save()}catch(e){console.warn('mergeCats',e)}}
+function cat0(v){if(v.cg)return v.cg;if(typeof v.c==='string'&&v.c)return v.c;const j=v.j||'',m=(v.m||'').toLowerCase();if(/^[0-9０-９一二三四五六七八九十百千万〇]+$/.test(j)||NUMW(m))return 'Angka';for(const c of CATS)if(c[2]&&c[2](m,j))return c[0];return 'Lainnya'}
 const ALLC=()=>{const base=CATS.slice(0,-1).concat((S.cats||[]).map(c=>[c.n,c.e||'🏷️',null])),known=new Set(base.map(c=>c[0]).concat([CATS[CATS.length-1][0]])),ex=[];S.vocab.forEach(v=>{const n=cat(v);if(typeof n==='string'&&n&&!known.has(n)){known.add(n);ex.push([n,'🏷️',null])}});return base.concat(ex,[CATS[CATS.length-1]])},
 cc=c=>`var(--p${ALLC().findIndex(x=>x[0]===c)%5+1})`,cl=v=>{const c=cat(v),x=ALLC().find(z=>z[0]===c)||CATS[CATS.length-1];return x[1]+' '+c},
 fd=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
@@ -3419,15 +3435,80 @@ html body .opt:disabled{opacity:1}
 })();
 </script>
 
+<style id="verb-groups-css">
+.vgb{display:inline-block;--c:#ff8fb7;font-size:.62rem;font-weight:800;line-height:1;padding:3px 8px;border-radius:99px;margin-top:4px;letter-spacing:.02em;color:var(--ink);
+ background:color-mix(in srgb,var(--c) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent);white-space:nowrap}
+.wt .vgb{align-self:center;width:auto;max-width:90%}
+.vgb.g2{--c:#5fd3a0}.vgb.g3{--c:#ffc15a}
+.vgrow{margin:8px 0 2px;text-align:center}.vgrow .vgb{font-size:.8rem;padding:6px 13px;margin:0}
+.vgrow small{display:block;margin-top:6px;color:var(--mut);font-size:.72rem;font-weight:500}
+.vgh{margin:16px 2px 8px;font-size:.95rem;font-weight:800;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.vgh .vgb{margin:0;font-size:.74rem;padding:4px 10px}.vgh small{font-weight:500;color:var(--mut);font-size:.74rem}
+</style>
+<script id="verb-groups">
+/* Kelompok kata kerja: Grup 1 (u/godan), Grup 2 (ru/ichidan), Grup 3 (suru/kuru) */
+(function(){
+ var GI={1:{n:'Grup 1',s:'u (godan)',h:'Bentuk ます berakhir い・ち・り・び・み・に・き・ぎ・し — ingat: いちりびみにきぎし'},
+         2:{n:'Grup 2',s:'ru (ichidan)',h:'Berakhiran る, buang る lalu tambah ます / て / ない'},
+         3:{n:'Grup 3',s:'suru / kuru',h:'Tak beraturan: する dan 来る (くる), perlu dihafal'}};
+ function vgrp(v){
+  try{
+   if(!v||!v.j)return 0;
+   if(v.g==='u')return 1;if(v.g==='ru')return 2;if(v.g==='irr')return 3;
+   var j=(typeof altParts==='function'?altParts(String(v.j))[0]:String(v.j)).replace(/\s/g,'');
+   if(j==='いる'&&!v.vg&&/ada|berada|tinggal|hidup/i.test(v.m||''))return 2;   /* いる = ada (orang/hewan) */
+   var w=Object.assign({},v,{j:j});if(cat(v)==='Kata kerja')w.cg='Kata kerja';   /* kategori lain: kenali dari arti (makan, berlari, dll) */
+   var f=kjForms(w);return f?f.g:0;
+  }catch(e){return 0}
+ }
+ window.vgrp=vgrp;
+ function pill(g,full){return '<span class="vgb g'+g+'" title="'+GI[g].h+'">'+GI[g].n+(full?' · '+GI[g].s:'')+'</span>'}
+ function tiles(){
+  document.querySelectorAll('#main .wt[data-v]').forEach(function(t){
+   if(t.dataset.vg!==undefined)return;
+   var v=S.vocab.find(function(x){return String(x.id)===t.dataset.v}),g=v?vgrp(v):0;t.dataset.vg=g;
+   if(g){var r=t.querySelector('.wr');if(r)r.insertAdjacentHTML('afterend',pill(g,false))}
+  });
+  document.querySelectorAll('#main .wg').forEach(function(wg){
+   if(wg.dataset.vgdone)return;
+   var h=wg.previousElementSibling,sec=(h&&h.classList&&h.classList.contains('gh')&&/kata kerja/i.test(h.textContent))||(V==='list'&&VF==='Kata kerja'&&!(h&&h.classList&&h.classList.contains('gh')));
+   if(!sec)return;
+   var by={1:[],2:[],3:[],0:[]};
+   Array.prototype.slice.call(wg.children).forEach(function(t){by[t.dataset.vg|0||0].push(t)});
+   if(!by[1].length&&!by[2].length&&!by[3].length)return;
+   var html='',holder=document.createElement('div');
+   [1,2,3,0].forEach(function(g){
+    if(!by[g].length)return;
+    var head=document.createElement('div');head.className='vgh';
+    head.innerHTML=g?pill(g,true)+'<small>'+GI[g].h+'</small>':'<span>Belum terklasifikasi</span>';
+    var box=document.createElement('div');box.className='wg';box.dataset.vgdone=1;
+    by[g].forEach(function(t){box.appendChild(t)});
+    holder.appendChild(head);holder.appendChild(box);
+   });
+   while(holder.firstChild)wg.parentNode.insertBefore(holder.firstChild,wg);
+   wg.remove();
+  });
+ }
+ function card(){
+  if(typeof Q==='undefined'||!Q||!Q.cur)return;
+  var big=document.querySelector('#main .qc .big');if(!big||document.querySelector('#main .vgrow'))return;
+  var g=vgrp(Q.cur);if(!g)return;
+  big.insertAdjacentHTML('afterend','<div class="vgrow">'+pill(g,true)+'<small>'+GI[g].h+'</small></div>');
+ }
+ function deco(){try{if(V==='list'||V==='tgt')tiles();else if(V==='play')card()}catch(e){console.warn('vg',e)}}
+ var d0=draw;draw=function(){try{mergeCats()}catch(e){}var r=d0.apply(this,arguments);deco();return r};
+})();
+</script>
+
 <style id="lg-layout">
 /* ===== Layar besar: tablet & laptop (>= 820px). HP tidak berubah. ===== */
 @media(min-width:600px) and (max-width:819px){
  html body .wrap{max-width:680px}
 }
 @media(min-width:820px){
- html{font-size:106.25%}                                   /* semua ukuran rem ikut naik ~6% */
+ html{font-size:106.25%}
  html body{font-size:.9375rem;padding-left:118px;padding-right:20px}
- /* menu samping: pil melayang di tengah-kiri, bukan kolom setinggi layar */
+ /* menu samping: pil kaca melayang di kiri-tengah */
  html body #bn{left:20px!important;right:auto!important;top:50%!important;bottom:auto!important;
   transform:translateY(-50%)!important;width:78px!important;height:auto!important;
   flex-direction:column!important;justify-content:flex-start!important;gap:6px!important;
@@ -3437,37 +3518,22 @@ html body .opt:disabled{opacity:1}
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
  html body #bn button{flex:none!important;width:100%;padding:11px 0 8px!important;border-radius:22px}
  html body .wrap{max-width:780px;margin:0 auto;padding:0 16px 80px}
- html body #hd{margin:0 -16px}
+ /* header halaman dalam: tanpa lempengan gelap, hanya blur halus */
+ html body #hd{margin:0 -16px;padding:12px 16px;background:transparent!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+ /* tombol + di kanan bawah, timer fokus di kiri bawah (di bawah menu), tidak menimpa konten */
  html body #fab{left:auto!important;right:28px!important;bottom:28px!important}
- html body #pm{right:28px!important;bottom:84px!important}
- html body #waFloat{right:28px!important;bottom:140px!important}
- html body.hasnav #fab,html body.hasnav #pm{bottom:auto}
- html body.hasnav #fab{bottom:28px!important}
- html body.hasnav #pm{bottom:84px!important}
+ html body #pm{left:14px!important;right:auto!important;bottom:18px!important}
+ html body #waFloat{right:28px!important;bottom:92px!important}
 }
+/* laptop: SATU lebar konten untuk semua halaman, dipusatkan di layar (bukan di sisa ruang) */
 @media(min-width:1100px){
- html body .wrap{max-width:900px}
- html body[data-v=home] .wrap,html body[data-v=study] .wrap,html body[data-v=prof] .wrap,
- html body[data-v=pkt] .wrap,html body[data-v=misi] .wrap,html body[data-v=arena] .wrap{max-width:1040px}
- /* beranda: kartu ringkasan jadi 3 kolom */
- html body[data-v=home] .hg{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
- html body[data-v=home] .hg>.wide{grid-column:1/-1}
- html body[data-v=home] .nx-eps .card,html body[data-v=home] .nx-eps>*{flex:0 0 220px}
- html body[data-v=home] .nx-sr{gap:22px}
- /* daftar menu panjang (belajar, paket, misi, game): dua kolom */
- html body[data-v=study] main .pst,html body[data-v=arena] main .pst{margin-top:0}
- html body[data-v=arena] main,html body[data-v=misi] main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
- html body[data-v=arena] main>*:not(.pst):not(.card),html body[data-v=misi] main>*:not(.pst):not(.card){grid-column:1/-1}
+ html body{padding-left:0;padding-right:0}
+ html body .wrap{width:min(860px,calc(100vw - 264px));max-width:none;margin:0 auto}
 }
 @media(min-width:1500px){
  html{font-size:112.5%}
- html body .wrap{max-width:980px}
- html body[data-v=home] .wrap,html body[data-v=study] .wrap,html body[data-v=prof] .wrap,
- html body[data-v=pkt] .wrap,html body[data-v=misi] .wrap,html body[data-v=arena] .wrap{max-width:1180px}
-}
-/* chat Yuki & pesan: manfaatkan tinggi layar */
-@media(min-width:820px){
- html body[data-v=im] .wrap,html body[data-v=thread] .wrap,html body[data-v=partnerchat] .wrap{max-width:860px}
+ html body .wrap{width:min(960px,calc(100vw - 300px))}
 }
 @media(min-width:820px) and (orientation:landscape) and (max-height:620px){
  html body #bn{padding:6px 5px!important;gap:2px!important}
