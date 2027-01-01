@@ -405,7 +405,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const L=()=>{const k=fmt(new Date());return S.log[k]=S.log[k]||{a:0,c:0,r:0}};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const speak=t=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const speak=t=>{let done=false;const net=()=>{if(done)return;done=true;try{speechSynthesis.cancel()}catch(e){}const a=speak.a||(speak.a=new Audio());a.src='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q='+encodeURIComponent(String(t).slice(0,190));a.play().catch(()=>{try{toast('Suara tidak bisa diputar di perangkat ini','🔇')}catch(e){}})};
+ try{const S_=window.speechSynthesis;if(!S_)return net();const vs=S_.getVoices(),ja=vs.find(v=>/^ja/i.test(v.lang));if(vs.length&&!ja)return net();
+ const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(ja)u.voice=ja;const w=setTimeout(net,1800);u.onstart=()=>{done=true;clearTimeout(w)};u.onerror=e=>{clearTimeout(w);if(e.error!=='canceled'&&e.error!=='interrupted')net()};
+ const go=()=>S_.speak(u);if(S_.speaking||S_.pending){S_.cancel();setTimeout(go,80)}else go();S_.resume()}catch(e){net()}};
 function streak(){let n=0,d=new Date();if(!(S.log[fmt(d)]||{}).a)d.setDate(d.getDate()-1);while((S.log[fmt(d)]||{}).a){n++;d.setDate(d.getDate()-1)}return n}
 let V='home',Q={},tm=0,ti=0,LVL='mix',VF='all',arm='',SH='',OPEN_MAT_ID=null,EDM=null,EDV=null,EDG=null,GXS=new Set(),JD='',PD=false,DC=false,TY='all',MENU='',MS='',MO='new';
 const LIVES=5,tlim=(i,w)=>{const b=[10,20,30].includes((S.set||{}).tl)?S.set.tl:30;return Math.max(Math.min(6,b),b-Math.floor(i/5)-(w||0)*3)};
@@ -3887,6 +3890,121 @@ let q=0;function sched(){if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconn
 const mo=new MutationObserver(sched);
 try{const s=localStorage.getItem('komori-sb');B.classList.toggle('sb-off',s===null?innerWidth<1100:s==='1')}catch(e){}
 apply();try{draw()}catch(e){console.warn(e)}sched();
+})();
+</script>
+<style id="lega-css">
+.lp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:26px 4px 10px;font-size:1.1rem;font-weight:700}
+.lp-h small{font-size:.8rem;font-weight:400;opacity:.7}
+details.lp-w>summary{cursor:pointer;list-style:none}
+.lp-card,#lps .lp-ex{background:var(--cd);color:var(--ink);border:1px solid var(--ln);border-radius:24px;padding:20px;margin:0 0 18px}
+.lp-card{border-top:5px solid #e0679a}
+.lp-box{border-left:6px solid #e0679a;border-radius:16px;background:rgba(127,127,160,.13);padding:16px 18px;overflow-wrap:anywhere}
+.lp-box b{display:block;font-size:1.5rem;line-height:1.5}
+.lp-l{font-size:.8rem;opacity:.65;margin:18px 0 2px}
+.lp-a{font-size:1.1rem;font-weight:700;line-height:1.5}
+.lp-btn{display:block;width:100%;margin-top:16px;padding:14px;border:0;border-radius:16px;background:#c94f86;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.lp-sub{display:block;width:100%;margin-top:10px;padding:10px;background:none;border:1px solid var(--ln);border-radius:14px;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.lp-card .bar{margin:14px 0 8px}
+#lps{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#lps .lp-sheet{width:100%;max-width:640px;max-height:88vh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#222238;border-radius:28px 28px 0 0;border-top:6px solid #e0679a;padding:18px 20px calc(30px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+html[data-theme=dark] #lps .lp-sheet{background:#25233a;color:#f3f0fa}
+#lps .lp-ex,#lps .rich{color:inherit;line-height:1.9}
+#lps .lp-ex{background:rgba(127,127,160,.13);display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;padding:16px}
+#lps .lp-ex div{flex:1;font-size:1.1rem}#lps .lp-ex span{display:block;font-size:.95rem;opacity:.75;line-height:1.6;margin-top:4px}
+#lps button.lp-i{min-width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:none;color:inherit;font-size:1.1rem}
+</style>
+<style id="lega-fix">
+.lp-h{font-size:15px;margin:18px 4px 8px}.lp-h small{font-size:12px}
+.lp-card{padding:14px;border-radius:18px;margin-bottom:12px;border-top-width:3px;font-size:14px}
+.lp-box{padding:10px 12px;border-left-width:4px;border-radius:12px}.lp-box b{font-size:17px}
+.lp-l{font-size:11.5px;margin:12px 0 4px}.lp-a{font-size:14px}
+.lp-btn{font-size:13px;padding:10px;margin-top:12px;border-radius:12px}.lp-sub{font-size:12px;padding:8px;margin-top:8px}
+#lps .lp-sheet{font-size:14px;padding:14px 16px 24px}
+#lps .lp-ex{padding:12px;margin-bottom:8px;border-radius:14px}#lps .lp-ex div{font-size:15px;line-height:1.7}#lps .lp-ex span{font-size:13px}
+#lps button.lp-i{min-width:40px;height:40px;font-size:15px}
+.lp-t{font-size:15px;font-weight:700;margin:0 0 8px;line-height:1.4}.lp-chips{display:flex;flex-wrap:wrap;gap:6px}.lp-chips span{border:1px solid var(--ln);border-radius:99px;padding:4px 10px;font-size:13px}
+.lp-f{border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.lp-r{display:flex;gap:12px;padding:9px 12px;line-height:1.6}.lp-r+.lp-r{border-top:1px solid var(--ln)}
+.lp-r small{flex:0 0 88px;font-size:12px;opacity:.7}.lp-r span{flex:1;font-size:15px;overflow-wrap:anywhere}
+.lp-note{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(224,103,154,.14);line-height:1.6;font-size:13px}
+</style>
+<style id="lega-match">
+html body .lp-card{padding:16px;margin:0 0 12px;border-radius:26px}
+html body .lp-card .lp-t,#lps .lp-t{color:#ff8fbc}
+html:not([data-theme=dark]) body :is(.lp-card .lp-t,#lps .lp-t){color:#b83d72}
+.lp-box{background:none;border:0;padding:0;border-radius:0}.lp-box b{font-size:15px;font-weight:600}
+.lp-card .lp-btn,.lp-card .lp-sub{width:100%;margin:12px 0 0;padding:10px;font-size:13px;border-radius:99px}
+.lp-card .lp-sub{margin-top:8px}
+html:not([data-tema=pastel]) .lp-card .lp-btn{background:linear-gradient(135deg,#84495f,#5d5080);color:#fff;border:1px solid var(--ln)}
+#lps .lp-sheet{border-top:1px solid var(--ln);font-family:inherit}
+html[data-theme=dark] #lps .lp-sheet{background:#241f31}
+#lps .lp-ex{background:none;border:0;border-left:3px solid #ff8fbc;border-radius:0;padding:4px 0 4px 12px;margin-bottom:14px}
+</style>
+<style id="lega-terang">
+.lp-pk .lp-top{display:flex;gap:12px;align-items:center}
+.lp-pk .lp-top i{flex:0 0 46px;height:46px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:22px;background:var(--t)}
+.lp-pk .lp-top b{font-size:16px;line-height:1.4}
+.lp-pk p{margin:10px 0 0!important;line-height:1.6!important}
+html body main .lp-card.lp-pk div.bar{display:block;height:8px;min-height:8px;flex:none;margin:12px 0 10px!important;border-radius:9px;overflow:hidden;background:rgba(150,120,180,.32)!important;border:0!important;box-shadow:none!important;opacity:1}
+.lp-pk .bar i{display:block;height:100%;background:linear-gradient(90deg,#d96a9b,#7c68b8)}
+.lp-st{display:flex;flex-wrap:wrap;gap:6px}
+.lp-st span{font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(150,120,180,.16)}
+html:not([data-theme=dark]) body .item.lp-card{background:linear-gradient(160deg,#ffe8f2 0,#fff 45%,#eee9ff 100%)!important;border:1px solid #ecd5ea!important}
+html:not([data-theme=dark]) .lp-pk .lp-top i{background:#fbd5e6}
+</style>
+<style id="lega-hl">html body .lp-card .lp-box,html body #lps .lp-box{align-self:stretch;background:rgba(255,143,188,.16)!important;border:0!important;border-left:4px solid #ff8fbc!important;border-radius:12px!important;padding:10px 12px!important;margin-top:4px}.lp-box b{font-size:17px}</style>
+<script id="lega-js">
+(function(){
+let LP=[];
+const shape=x=>{const p=String(x.p||''),m=p.match(/^([^:：]+)[:：]\s*(.+)$/);if(!m)return{t:judul(x),f:p,items:[]};
+ const head=m[1].trim(),rest=m[2].trim();
+ if(/[ぁ-ヿ一-龥]/.test(head))return{t:judul(x),f:head+' ＋ '+rest.split(/[／\/]/)[0],items:[]};
+ const items=rest.split(/\s*[・、,／\/]\s*/).filter(Boolean),own=String(x.e||'').match(/^(?:Pola kalimat|Rumus)\s*:\s*([^|\n]+)$/m);
+ const f=own?own[1]:/posisi|letak/i.test(head)?'N の［posisi］に N が あります／います':/hitung/i.test(head)?'N が［jumlah］あります／います':'';
+ return{t:head,f,items}};
+const judul=x=>{const p=String(x.p||''),m=String(x.m||'');
+ const R=[[/^Aい／ANな \+ N/,'Kata sifat + benda'],[/^Aくて/,'Menyambung kata sifat'],[/^いい／よい/,'Kata sifat いい'],[/^Aい/,'Kata sifat い'],[/^ANな/,'Kata sifat な'],
+  [/^N1.*があります/,'Ada (benda)'],[/^N1.*がいます/,'Ada (orang dan hewan)'],[/ありません／いません/,'Tidak ada'],[/にあります／います/,'Letak benda dan orang'],[/なんにん/,'Kata tanya'],[/^と と や/,'Menyebut beberapa benda']];
+ const r=R.find(a=>a[0].test(p));return r?r[1]:m.split(/[:：.(]/)[0].trim()};
+const top_=s=>`${s.t?`<div class="lp-t">${esc(s.t)}</div>`:''}${s.f?`<div class="lp-box"><b lang="ja">${esc(s.f)}</b></div>`:''}`;
+const card=(p,x,extra)=>{const k=LP.push(x)-1;return `<div class="item col lp-card">${top_(shape(x))}${x.m&&x.m!==shape(x).t?`<div class="lp-l">Arti</div><div class="lp-a">${esc(x.m)}</div>`:''}<button class="ghost lp-btn" data-lp="${k}">Lihat penjelasan lengkap</button>${extra||''}</div>`};
+const how=n=>n.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(Rumus|Pola kalimat|Catatan)\s*:\s*(.+)$/);
+  if(m&&m[1]==='Catatan')return `<div class="lp-note"><b>Catatan</b><br>${esc(m[2])}</div>`;
+  if(m||/\s[+＋|]\s/.test(l)){const rows=(m?m[2]:l).split(/\s*[|;]\s*/).filter(Boolean).map(r=>{const k=r.match(/^([A-Za-z][^～〜ぁ-ヿ一-龥]*?)\s*([～〜].*)$/);return k?`<div class="lp-r"><small>${esc(k[1])}</small><span lang="ja">${esc(k[2])}</span></div>`:`<div class="lp-r"><span lang="ja">${esc(r)}</span></div>`});
+   return `<div class="lp-l">${m?m[1]:'Rumus'}</div><div class="lp-f">${rows.join('')}</div>`}
+  return `<p>${esc(l)}</p>`}).join('');
+function open(x){const ex=[],note=[];String(x.e||'').split('\n').forEach(l=>{const m=l.trim().match(/^(.+?[。！？?])\s*([A-Za-z0-9"'(].*)$/);if(m&&/[ぁ-ヿ一-龥]/.test(m[1])&&!/^(Rumus|Catatan|Pola)/.test(l))ex.push(m);else note.push(l)});
+ const n=note.join('\n').trim(),o=document.createElement('div');o.id='lps';
+ o.innerHTML=`<div class="lp-sheet" role="dialog" aria-modal="true"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="lp-i" data-x aria-label="Tutup">✕</button></div>${top_(shape(x))}${x.m!==shape(x).t?`<div class="lp-l">Arti</div><div class="lp-a">${esc(x.m)}</div>`:''}${shape(x).items.length?`<div class="lp-l">Daftar kata</div><div class="lp-chips">${shape(x).items.map(i=>`<span lang="ja">${esc(i)}</span>`).join('')}</div>`:''}${n?`<div class="lp-l">Cara pakai</div>${how(n)}`:''}${ex.length?`<div class="lp-l">Contoh</div>${ex.map(m=>`<div class="lp-ex"><div><b lang="ja">${esc(m[1])}</b><span>${esc(m[2])}</span></div><button class="lp-i" data-say="${esc(m[1])}" aria-label="Dengarkan">🔊</button></div>`).join('')}`:''}</div>`;
+ o.onclick=e=>{e.stopPropagation();const s=e.target.closest('[data-say]');if(s)speak(s.dataset.say);else if(e.target===o||e.target.closest('[data-x]'))o.remove()};
+ document.body.appendChild(o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b){e.stopPropagation();open(LP[+b.dataset.lp])}},true);
+
+VIEW.gram=()=>{LP=[];const q=(GS||'').trim().toLowerCase();
+ let ws=pkWeeks().slice();if(GO==='old')ws.reverse();
+ const sec=ws.map((w,i)=>{let it=pkAll().filter(p=>p.wk===w).flatMap(p=>(p.pola||[]).map(x=>({p,x}))).filter(({x})=>!q||(x.p+' '+x.m+' '+x.e).toLowerCase().includes(q));
+  if(GO==='az')it.sort((a,b)=>a.x.p.localeCompare(b.x.p,'ja'));
+  return it.length?`<details class="lp-w"${i===0||q?' open':''}><summary class="lp-h"><span>Minggu ke-${w}</span><small>${it.length} pola ▾</small></summary>${it.map(({p,x})=>card(p,x,`<button class="ghost lp-sub" data-a="pko" data-v="${esc(p.id)}">Buka paket: ${esc(p.t)}</button>`)).join('')}</details>`:''}).join('');
+ return _g0().replace('<div id="gl">',sec+'<h3 class="sq-h">✍️ Catatan pribadi</h3><div id="gl">')};
+
+const d0=VIEW.pkd;
+VIEW.pkd=()=>{LP=[];let h=d0();const p=pkAll().find(x=>x.id===PKX.id);if(!p)return h;
+ const a=h.indexOf('<div class="pkc"><b>📝 Pola kalimat</b>'),b=h.indexOf('<div class="pkc"><div class="row"><b>📚 Kosakata');if(a<0||b<a)return h;
+ const s=pkInfo(p).s;
+ return h.slice(0,a)+'<div class="lp-h"><span>Pola kalimat</span></div>'+(p.pola||[]).map((x,k)=>card(p,x,`<button class="ghost lp-sub" data-a="pkpl" data-v="${esc(p.id)}|${k}">${s.pola[k]?'✅ Sudah paham':'Tandai sudah paham'}</button>`)).join('')+h.slice(b)};
+
+const k0=VIEW.pkt;
+VIEW.pkt=()=>{const t=document.createElement('template');t.innerHTML=k0();const r=t.content;let last;
+ [...r.querySelectorAll('.pkc')].forEach(w=>{const tiles=[...w.querySelectorAll(':scope>.tile[data-a="pko"]')];if(!tiles.length||!/^Minggu ke-/.test(w.querySelector('.row b')?.textContent||''))return;
+  const row=w.querySelector('.row');
+  let h=`<div class="lp-h"><span>${row.querySelector('b').innerHTML}</span><small>${row.querySelector('.m').innerHTML}</small></div>`;
+  tiles.forEach(el=>{const p=pkAll().find(x=>x.id===el.dataset.v);if(!p)return;const i=pkInfo(p);
+   h+=`<div class="item col lp-card lp-pk"><div class="lp-top" style="--t:var(--p${(p.n||1)%2?2:4})"><i>${p.ico||'📦'}</i><b>${esc(p.t)}</b></div>${p.d?`<p>${esc(p.d)}</p>`:''}<div style="height:8px;width:100%;flex:none;margin:6px 0 4px;border-radius:9px;overflow:hidden;background:rgba(150,120,180,.3)"><div style="height:100%;width:${i.pct}%;background:linear-gradient(90deg,#d96a9b,#7c68b8)"></div></div><div class="lp-st"><span>${i.done?'✅ Tuntas':i.pct+'% selesai'}</span><span>Pola ${i.pd}/${i.pl}</span><span>Kosakata ${i.wok}/${i.wn}</span><span>Latihan ${i.bp}%</span></div><button class="ghost lp-btn" data-a="pko" data-v="${esc(p.id)}">Buka paket</button></div>`});
+  const f=document.createElement('template');f.innerHTML=h;last=f.content.lastElementChild;w.replaceWith(f.content)});
+ const hub=[...r.querySelectorAll('.pkc')].find(e=>e.querySelector(':scope>b')?.textContent.includes('Pusat Latihan'));
+ if(hub&&last){const m=hub.querySelector(':scope>.m');if(m){const d=document.createElement('details');d.innerHTML='<summary class="m">Cara hitung target</summary>';m.replaceWith(d);d.appendChild(m)}last.after(hub)}
+ return t.innerHTML};
+try{draw()}catch(e){console.warn(e)}
 })();
 </script>
 </body></html>
