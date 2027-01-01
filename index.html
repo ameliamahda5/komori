@@ -844,7 +844,7 @@ study(){const n=S.vocab.length,wn=S.vocab.filter(v=>v.w).length,wd=n?S.vocab[Mat
  ${wd?`<div class="card"><span class="m">Kata hari ini</span><div class="row"><b style="font-size:1.6rem">${esc(wd.j)}</b><button class="ghost" data-a="say" data-v="${esc(wd.j)}">🔊</button></div><div>${esc(wd.r)} • ${esc(wd.m)}</div></div>`:''}
  ${tile('var(--p2)','🗾','Nihongo Gym','日本語 · 3 cara latihan, simpel dan cepat','imgo','')}
  ${tile('var(--p4)','🗺️','Jelajah Jepang','Peta interaktif, foto, dan fakta bikin pengen berangkat','go','jelajah')}
- ${tile('var(--p2)','📦','Paket Minggu','Target 2 paket tiap minggu: pola, kosakata, latihan','go','pkt')}
+ ${tile('var(--p2)','📦','Paket Pekanan','Target 2 paket tiap minggu: pola, kosakata, latihan','go','pkt')}
  ${tile('var(--p5)','🎮','Arena Game','Speed Run dan Pasangan Kilat, kejar rekormu','go','arena')}
  ${tile('var(--p1)','🎭','Misi Jepang','Roleplay: konbini, kafe, kenalan, tanya jalan','go','misi')}
  ${tile('var(--p3)','📊','Evaluasi','Tes kemampuan dan rapor perkembangan','go','evalh')}
@@ -903,45 +903,6 @@ function sheet(){$('#sheet').innerHTML=!SH?'':SH==='m'?MSH():SH==='a'?ASH():SH==
  (()=>{const g=EDG&&S.grammar.find(x=>x.id===EDG);return `<h3>${g?'Edit catatan grammar':'Catatan grammar'}</h3><input id="gp" placeholder="Pola, mis. ～ています" value="${g?esc(g.p):''}"><input id="gm" placeholder="Artinya atau fungsinya" value="${g?esc(g.m):''}"><textarea id="ge" rows="3" placeholder="Contoh kalimat dan catatan">${g?esc(g.e):''}</textarea>${SCS(g)}<button class="btn s" data-a="addg">Simpan</button>`})():
  vform())+`<div class="m" id="sm"></div><button class="x" data-a="sh" data-v="x">Tutup</button></div>`;updAuto()}
 
-function importJSONFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (!Array.isArray(data)) {
-        alert("Format JSON salah! Harus berupa array [].");
-        return;
-      }
-      let count = 0;
-      data.forEach(item => {
-        if (!item || typeof item !== 'object') return;
-        const j = String(item.japanese || item.j || '').trim();
-        const r = String(item.romaji || item.r || '').trim();
-        const m = String(item.meaning || item.indonesian || item.m || '').trim();
-        let cg = String(item.category || item.kategori || item.cg || (typeof item.c === 'string' ? item.c : '') || '').trim();
-        if (j && m) {
-          if (cg) {
-            const ex = ALLC().find(c => c[0].toLowerCase() === cg.toLowerCase());
-            if (ex) cg = ex[0]; else (S.cats = S.cats || []).push({ n: cg, e: '🏷️' });
-          }
-          const o = { id: uid(), j, r, m, t: lv(j), c: 0, w: 0, s: 0, l: 0, due: TD(), bj: false, bi: false, tg: false };
-          if (cg) o.cg = cg;
-          S.vocab.push(o);
-          count++;
-        }
-      });
-      save(); SH = ''; V = 'list'; VF = 'all'; sheet(); draw();
-      alert(`Berhasil mengimpor ${count} kosakata! 🔥`);
-    } catch (err) {
-      console.error(err);
-      alert("Gagal membaca file JSON. Pastikan format filenya benar!");
-    }
-  };
-  reader.readAsText(file);
-}
 
 function clk(){const e=$('#clk');if(!e)return;const d=new Date(),h=d.getHours();
  e.textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -1324,7 +1285,7 @@ function chFail(e){const c=e&&e.code,st=e&&e.status;if(CH&&e&&typeof e.left==='n
  if(c==='limit'){if(CH)CH.left=0;return{fatal:true,msg:'Batas chat AI hari ini habis ('+((e&&e.limit)||30)+' pesan). Kuota direset otomatis pukul 00.00 WIB.'}}
  if(c==='quota')return{fatal:true,msg:'Penghitung kuota harian belum dapat diakses. Periksa Firestore Rules untuk koleksi usage.'};
  const why=c==='forbidden'||st===403?'email akun ini belum masuk daftar allowed':st===401||c==='unauthorized'?'sesi login tidak valid; muat ulang lalu masuk kembali':c==='config'?'konfigurasi server belum lengkap: '+(e.detail||'periksa environment variables'):c==='ai'||st===502?'Gemini gagal merespons: '+(e.detail||'periksa kuota dan model Gemini'):!st?'koneksi internet tidak stabil':'server mengembalikan HTTP '+st;
- return{fatal:true,msg:'AI Gemini belum tersambung. '+why+'. Mode santai tidak akan digunakan otomatis.'}}
+ return{fatal:true,msg:'Yuki belum tersambung. Coba muat ulang lalu masuk lagi, ya.'}}
 chStart=function(){IM={ph:'chat'};V='im';
  CH={m:[],typing:false,ai:null,left:null,exp:'',last:'',lastSg:[],tp:shuf(Object.keys(YT)),why:'',you:{name:S.set.cname||''},q:Promise.resolve()};
  const my=CH;draw();
@@ -1504,7 +1465,7 @@ Object.assign(ACT,{
   if(x&&x.pub&&!IS_DEV())return;const armed=arm===v;orig(v);if(armed&&x&&x.pub)publish()}};
  wd('del','vocab');wd('delg','grammar');wd('delmat','materials');
  ['editv','editg','editmat'].forEach(n=>{const orig=ACT[n],key=n==='editv'?'vocab':n==='editg'?'grammar':'materials';ACT[n]=function(v){const arr=key==='vocab'?S.vocab:key==='grammar'?S.grammar:S.materials,x=arr.find(z=>z.id===v);if(x&&x.pub&&!IS_DEV())return;orig(v)}})})();
-importJSONFile=function(event){const file=event.target.files[0];if(!file)return;const pubMode=($('#nsc')||{}).value==='pub'&&IS_DEV(),reader=new FileReader();
+window.importJSONFile=function(event){const file=event.target.files[0];if(!file)return;const pubMode=($('#nsc')||{}).value==='pub'&&IS_DEV(),reader=new FileReader();
  reader.onload=function(e){try{const data=JSON.parse(e.target.result);if(!Array.isArray(data)){alert('Format JSON salah! Harus berupa array [].');return}
   let count=0;data.forEach(item=>{if(!item||typeof item!=='object')return;
    const j=String(item.japanese||item.j||'').trim(),r=String(item.romaji||item.r||'').trim(),m=String(item.meaning||item.indonesian||item.m||'').trim();
@@ -1749,7 +1710,7 @@ var CHBACK='home';{const _c=ACT.chgo;ACT.chgo=()=>{if(!(V==='im'&&IM&&IM.ph==='c
 /* ===== Panduan pengguna baru (sekali per akun) ===== */
 const TOUR_STEPS=[
  {ic:'🏠',t:'Beranda = pusat progresmu',d:'Di sini kamu bisa melihat target harian, streak, akurasi, waktu belajar, kalender, dan catatan harian. Cek beranda untuk tahu apa yang sudah kamu capai.',route:'home',cta:'Lihat beranda'},
- {ic:'📦',t:'Paket Minggu = materi kelas',d:'Buka paket mingguan untuk membaca kosakata, pola kalimat, penjelasan, dan lampiran materi. Ini tempat utama untuk mengikuti materi yang sudah disiapkan pengajar.',route:'pkt',cta:'Buka Paket Minggu'},
+ {ic:'📦',t:'Paket Pekanan = materi kelas',d:'Buka paket mingguan untuk membaca kosakata, pola kalimat, penjelasan, dan lampiran materi. Ini tempat utama untuk mengikuti materi yang sudah disiapkan pengajar.',route:'pkt',cta:'Buka Paket Pekanan'},
  {ic:'🧠',t:'Latihan = mengingat lebih lama',d:'Latihan hari ini memilih kata yang perlu diulang. Flashcard, target hafalan, angka, game, dan struktur kalimat membantu menguatkan materi.',route:'study',cta:'Lihat menu Belajar'},
  {ic:'💬',t:'Yuki = teman latihan percakapan',d:'Ngobrol dengan Yuki untuk berlatih bahasa Jepang sesuai level. Status AI dan sisa kuota harian akan terlihat saat chat dibuka.',route:'chat',cta:'Kenalan dengan Yuki'},
  {ic:'🤝',t:'Squad = belajar bersama',d:'Lihat aktivitas teman, misi, sesi belajar bareng, battle, dan evaluasi. Gunakan fitur ini untuk menjaga ritme belajar bersama.',route:'ptn',cta:'Buka Squad'},
@@ -1960,7 +1921,7 @@ VIEW.arena=()=>{const k=kjPool().length,s=skPool().length;return _ar2()+tile('va
 .pkt textarea{width:100%;min-height:110px;font:12px monospace;border-radius:12px;padding:8px;box-sizing:border-box}
 </style>
 <script>
-/* ===================== Paket Minggu ===================== */
+/* ===================== Paket Pekanan ===================== */
 /* Tiap dokumen mingguan = 1 paket (pola kalimat + kosakata + latihan). Target: 2 paket per minggu.
    Ubah PKT_TARGET / PKT_WORD / PKT_PASS di bawah kalau ingin target lain. */
 const PKT_TARGET=2,PKT_WORD=0.7,PKT_PASS=80;
@@ -2095,19 +2056,15 @@ function pkQs(p){const st=shuf(p.soal||[]),gen=shuf(pkGen(p));let sel=[];
 
 /* ----- tampilan ----- */
 const pkBar=n=>`<div class="bar"><i style="width:${n}%"></i></div>`;
-TI.pkt='Paket Minggu';TI.pkd='Paket';TI.pktq='Latihan Paket';
+TI.pkt='Paket Pekanan';TI.pkd='Paket';TI.pktq='Latihan Paket';
 ['pkt','pkd','pktq'].forEach(k=>{HF.add(k);NAVV[k]='study'});
 BACK.pkd='pkt';BACK.pktq='pkd';Object.defineProperty(BACK,'pkt',{get:()=>POnly()?'ptn':'study',configurable:true});
 VIEW.pkt=()=>{const ps=pkAll(),old=S.set.pkSort==='old',ws=old?pkWeeks().slice().reverse():pkWeeks();
  const cards=ws.map(w=>{const g=ps.filter(p=>p.wk===w),inf=g.map(p=>({p,i:pkInfo(p)})),dn=inf.filter(x=>x.i.done).length;
-  return `<div class="pkc"><div class="row"><b>Minggu ke-${w}</b><span class="m">${dn}/${Math.max(PKT_TARGET,g.length)} paket tuntas ${dn>=PKT_TARGET?'🎉':''}</span></div>${pkBar(Math.min(100,dn/PKT_TARGET*100))}
+  return `<div class="pkc"><div class="row"><b>Pekan ke-${w}</b><span class="m">${dn}/${Math.max(PKT_TARGET,g.length)} paket tuntas ${dn>=PKT_TARGET?'🎉':''}</span></div>${pkBar(Math.min(100,dn/PKT_TARGET*100))}
   ${inf.map(({p,i})=>`<button class="tile" style="--t:var(--p${(p.n||1)%2?2:4})" data-a="pko" data-v="${esc(p.id)}"><i>${p.ico||'📦'}</i><div><b>${esc(p.t)}</b><span>${esc(p.d||'')}<br>${i.done?'✅ Tuntas':i.pct+'% • Pola '+i.pd+'/'+i.pl+' • Kata '+i.wok+'/'+i.wn+' • Latihan '+i.bp+'%'}</span></div></button>`).join('')}</div>`}).join('');
  const srt=`<div class="chips pksort"><span class="m">Urutkan:</span>${[['new','⬇️ Terbaru'],['old','⬆️ Terlama']].map(([k,n])=>`<button class="ghost${(old?'old':'new')===k?' on':''}" data-a="pksort" data-v="${k}">${n}</button>`).join('')}</div>`;
- const dev=IS_DEV()?`<div class="pkc pkt"><b>🛠️ Impor paket baru (developer)</b><div class="m">Tiap minggu, kirim dokumen Word baru ke Claude, nanti dibuatkan JSON paket. Tempel JSON itu di sini lalu terbitkan supaya semua pengguna dan partner melihatnya.</div>
-  <textarea id="pkj" placeholder='{"id":"m2-xxx","tgl":"2026-11-24","t":"Judul","pola":[],"kosa":[],"soal":[]}'></textarea>
-  <button class="btn s" data-a="pkimp">Terbitkan paket</button>
-  ${(PUB.paket||[]).map(p=>`<div class="tk"><span>${esc(p.t||p.id)} (minggu ${p.wk})</span><button class="pill" data-a="pkdel" data-v="${esc(p.id)}">Hapus</button></div>`).join('')}</div>`:'';
- return `<div class="ask">${CAT(64)}<div class="bubble">Target tiap minggu: kuasai ${PKT_TARGET} paket (satu paket = satu dokumen). Tuntas kalau semua pola dipahami, ${Math.round(PKT_WORD*100)}% kosakata sudah kamu kuasai, dan latihan minimal ${PKT_PASS}%.</div></div>${srt+cards||'<div class="card m">Belum ada paket.</div>'}${dev}`};
+ return `<div class="ask">${CAT(64)}<div class="bubble">Target tiap pekan: kuasai ${PKT_TARGET} paket (satu paket = satu dokumen). Tuntas kalau semua pola dipahami, ${Math.round(PKT_WORD*100)}% kosakata sudah kamu kuasai, dan latihan minimal ${PKT_PASS}%.</div></div>${srt+cards||'<div class="card m">Belum ada paket.</div>'}`};
 VIEW.pkd=()=>{const p=pkAll().find(x=>x.id===PKX.id);if(!p)return `<div class="card"><div class="m">Paket tidak ditemukan.</div><button class="btn" data-a="go" data-v="pkt">Kembali</button></div>`;
  const i=pkInfo(p),miss=(p.kosa||[]).filter(x=>!S.vocab.some(z=>z.j===x.j)).length;
  const ex=t=>t?`<div class="rich">${richHTML(t)}</div>`:'';
@@ -2137,12 +2094,6 @@ Object.assign(ACT,{
  pka:v=>{const q=PQ;if(!q||q.ph!=='play'||q.sel!=null)return;const c=q.qs[q.i];q.sel=+v;const ok=!!c.o[q.sel].ok;if(ok){q.ok++;sfx('ok')}else sfx('no');draw();
   setTimeout(()=>{if(PQ!==q)return;q.i++;q.sel=null;if(q.i>=q.qs.length){q.ph='end';q.pct=Math.round(q.ok/q.qs.length*100);const s=pkS(q.id);q.nb=q.pct>(s.bp||0);if(q.nb)s.bp=q.pct;s.runs=(s.runs||0)+1;s.last=Date.now();
     q.xp=5+q.ok*2;L().gm=(L().gm||0)+1;addXP(q.xp);if(q.pct>=PKT_PASS){confetti(70);sfx('up')}save();pbeat()}draw()},ok?900:2300)},
- pkimp:()=>{if(!IS_DEV())return;if(!PUB.loaded){alert('Konten resmi belum termuat. Coba lagi sebentar.');return}
-  let d;try{d=JSON.parse(($('#pkj')||{}).value||'')}catch(e){alert('JSON tidak valid: '+e.message);return}
-  const arr=(Array.isArray(d)?d:[d]).filter(p=>p&&p.id&&p.t&&+p.wk>0);if(!arr.length){alert('Paket harus punya id, t (judul), dan wk (nomor minggu).');return}
-  arr.forEach(p=>{p.wk=+p.wk;p.pola=(p.pola||[]).filter(x=>x&&x.p);p.kosa=(p.kosa||[]).filter(x=>x&&x.j&&x.m);p.adj=p.adj||[];p.soal=(p.soal||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length);
-   PUB.paket=(PUB.paket||[]).filter(z=>z.id!==p.id).concat([p])});
-  publish();toast(arr.length+' paket diterbitkan','📦');draw()},
  pkdel:id=>{if(!IS_DEV()||!confirm('Hapus paket ini dari konten resmi?'))return;PUB.paket=(PUB.paket||[]).filter(p=>p.id!==id);publish();draw()}
 });
 
@@ -2154,7 +2105,7 @@ VIEW.ptn=()=>{const h=_pv0();if(!PT.ready||!PT.grp||!(pmem()||IS_DEV()))return h
  const people=[...new Set([g.dev,...g.members,em()].filter(Boolean).map(x=>String(x).toLowerCase()))];
  const rows=people.map(e=>{const x=PT.st[e]||{},mine=e===em(),pk=mine?pkSummary():(x.pk||{}),dn=ids.filter(i=>(pk[i]||0)>=100).length;
   return `<div class="tk" style="cursor:default"><span>${esc(x.name||e.split('@')[0])}${mine?' (kamu)':''}</span><span>${dn}/${PKT_TARGET} tuntas • ${ids.map(i=>(pk[i]||0)+'%').join(' · ')}</span></div>`}).join('');
- const card=`<div class="card"><div class="row"><b>📦 Paket Minggu ke-${w}</b><button class="btn s" data-a="go" data-v="pkt">Buka</button></div><div class="m">Target ${PKT_TARGET} paket per minggu. Progres tiap orang:</div>${rows}</div>
+ const card=`<div class="card"><div class="row"><b>📦 Paket Pekan ke-${w}</b><button class="btn s" data-a="go" data-v="pkt">Buka</button></div><div class="m">Target ${PKT_TARGET} paket per pekan. Progres tiap orang:</div>${rows}</div>
  `;
  return h.replace('<div class="card"><b>⚔️ Battle Minggu</b>',card+'<div class="card"><b>⚔️ Battle Minggu</b>')};
 </script>
@@ -2217,7 +2168,7 @@ TI.gram='Struktur Kalimat';
 const _g0=VIEW.gram;
 VIEW.gram=()=>{const q=(GS||'').trim().toLowerCase();
  const sec=pkWeeks().map(w=>{const it=pkAll().filter(p=>p.wk===w).flatMap(p=>(p.pola||[]).map(x=>({p,x}))).filter(({x})=>!q||(x.p+' '+x.m+' '+x.e).toLowerCase().includes(q));
-  return it.length?`<div class="pkc"><div class="row"><b>📦 Minggu ke-${w}</b><span class="m">dari paket mingguan</span></div>${it.map(({p,x})=>`<div class="item col of ro"><div class="g">${esc(x.p)}</div><b>${esc(x.m)}</b><div class="m pre">${esc(String(x.e||'').split('\n').slice(0,4).join('\n'))}</div><button class="more" data-a="pko" data-v="${esc(p.id)}">Buka: ${esc(p.t)}</button></div>`).join('')}</div>`:''}).join('');
+  return it.length?`<div class="pkc"><div class="row"><b>📦 Pekan ke-${w}</b><span class="m">dari paket mingguan</span></div>${it.map(({p,x})=>`<div class="item col of ro"><div class="g">${esc(x.p)}</div><b>${esc(x.m)}</b><div class="m pre">${esc(String(x.e||'').split('\n').slice(0,4).join('\n'))}</div><button class="more" data-a="pko" data-v="${esc(p.id)}">Buka: ${esc(p.t)}</button></div>`).join('')}</div>`:''}).join('');
  return _g0().replace('<div id="gl">',sec+'<h3 class="sq-h">✍️ Catatan pribadi (di luar dokumen)</h3><div id="gl">')};
 
 /* ----- Pusat Latihan: uji pekan ini, review lama, semua materi ----- */
@@ -2248,7 +2199,7 @@ const sqHub=()=>{const b=id=>((S.pk||{})[id]||{}).bp||0,rv=(S.pk||{})['x:rv'],ok
  ${tile('var(--p4)','🔁','Review Pekan Lama','Materi lama dicampur materi baru. Terbaik '+b('x:rv')+'%','pkq','x:rv')}
  ${tile('var(--p2)','🧩','Latihan Semua Materi','20 soal dari semua paket dan kosakatamu. Terbaik '+b('x:all')+'%','pkq','x:all')}${tile('var(--p3)','🥋','Drill Sensei','Kata kerja, partikel, kata baru + penjelasan','pkq','x:drill')}</div>`};
 const _pk0=VIEW.pkt;
-VIEW.pkt=()=>_pk0().replace('<div class="pkc"><div class="row"><b>Minggu ke-',sqHub()+'<div class="pkc"><div class="row"><b>Minggu ke-');
+VIEW.pkt=()=>_pk0().replace('<div class="pkc"><div class="row"><b>Pekan ke-',sqHub()+'<div class="pkc"><div class="row"><b>Pekan ke-');
 const _pq=VIEW.pktq;
 VIEW.pktq=()=>{if(PQ&&PQ.id==='x:abs'&&PQ.ph==='end'){const ok=PQ.pct>=80;
   return `<div class="qc"><div style="font-size:3rem">${ok?'🎉':'💪'}</div><h2>Kuis absen: ${PQ.ok}/${PQ.qs.length}</h2>${ok?`<p class="m">Lulus! Langkah terakhir: tulis apa yang kamu pelajari hari ini (min. 30 huruf, harus berbeda dari catatan sebelumnya).</p><textarea id="abn" rows="3" style="width:100%" placeholder="Hari ini aku belajar…"></textarea><button class="btn" data-a="pabsok">✅ Kirim absen</button>`:`<p class="m">Butuh minimal 80% untuk absen. Pelajari materinya, lalu coba lagi.</p><button class="btn s" data-a="pkq" data-v="x:abs">Coba lagi</button>`} <button class="ghost" data-a="go" data-v="ptn">Kembali</button></div>`}
@@ -2284,7 +2235,7 @@ VIEW.ptn=()=>{
  const abs=`<div class="pkc"><b>🙋 Absen</b>${ab?`<div class="m" style="margin:6px 0">✅ Absen jam <b>${esc(ab)}</b>, skor kuis ${((me.abn||{})[k]||{}).s||0}%</div>`:`<div class="m" style="margin:6px 0">Syarat: minimal 1 misi selesai, lulus kuis 5 soal (80%), lalu tulis ringkasan belajar.</div><button class="btn" data-a="pabs">Mulai absen</button>`}</div>`;
  const board=`<div class="pkc"><b>🏆 Peringkat pekan ini</b>${rk.map((r,i)=>`<div class="sq-r${r.e===em()?' me':''}"><span class="sq-n">${md[i]||i+1}</span><div style="flex:1"><b>${nm(r)}${r.e===em()?' (kamu)':''}</b> <span class="m">${pOn(r.x)?'🟢 online':(r.x.hb?'⚪ '+phm(r.x.hb):'⚪')}</span><div class="m">Lv ${r.x.lv||1} • ${r.x.st||0}🔥 • hadir ${r.hadir}/7 • misi ${r.mp}% • paket ${r.pd}/${PKT_TARGET}</div></div><b>${r.pts}</b></div>`).join('')}<div class="m">Poin = hadir, misi, battle, paket tuntas, dan streak.</div></div>`;
  const bt=`<div class="pkc"><b>⚔️ Battle Minggu</b><div class="m" style="margin:6px 0">10 soal wajib tiap hari Minggu, skornya masuk peringkat.</div>${done?`<div>Skor pekan ini: <b>${me.bt[wk]}</b> 🎉</div>`:sun?`<button class="btn s" data-a="pbt">Mulai battle!</button>`:`<div class="m">Dibuka hari Minggu.${IS_DEV()?' <button class="pill" data-a="pbt" data-v="t">Coba (tidak disimpan)</button>':''}</div>`}</div>`;
- const pk=w==null?'':`<div class="pkc"><div class="row"><b>📦 Paket Minggu ke-${w}</b><button class="btn s" data-a="go" data-v="pkt">Buka</button></div><div class="m">Target ${PKT_TARGET} paket per pekan.</div></div>`;
+ const pk=w==null?'':`<div class="pkc"><div class="row"><b>📦 Paket Pekan ke-${w}</b><button class="btn s" data-a="go" data-v="pkt">Buka</button></div><div class="m">Target ${PKT_TARGET} paket per pekan.</div></div>`;
  const rap=`<div class="pkc"><b>📊 Rapor evaluasi 7 hari</b>${rk.map(r=>{const ds=Object.keys(r.x.abn||{}).sort(),ln=ds.length?r.x.abn[ds[ds.length-1]]:null;return `<details class="sq-d"><summary><b>${nm(r)}</b> • ${r.pts} poin</summary>${r.tips.map(t=>`<div class="m">• ${esc(t)}</div>`).join('')}${ln?`<div class="m">💬 Catatan terakhir: ${esc(ln.t)}</div>`:''}</details>`}).join('')}<button class="ghost" data-a="go" data-v="evalh" style="margin-top:8px">🩺 Evaluasi kemampuan (18 soal)</button></div>`;
  const dev=IS_DEV()?`<div class="pkc"><b>🛠️ Panel developer</b><div class="m" style="margin-top:6px">Partner (email Google):</div>${g.members.map(e=>`<div class="tk"><span>${esc(e)}</span><button class="pill" data-a="pmdel" data-v="${esc(e)}">Hapus</button></div>`).join('')||'<div class="m">Belum ada partner.</div>'}${pmForm()}<div class="m" style="margin-top:12px">Misi wajib harian:</div>${cl.map(c=>`<div class="tk"><span>${esc(sqTitle(c))}</span><button class="pill" data-a="pdel" data-v="${c.id}">Hapus</button></div>`).join('')||'<div class="m">Belum ada misi.</div>'}<button class="btn s" data-a="padd">+ Tambah misi</button><p class="m">Email partner juga harus ada di koleksi <b>allowed</b> Firebase.</p></div>`:'';
  return hero+mis+abs+board+bt+sqHub()+pk+rap+dev};
@@ -2328,7 +2279,7 @@ VIEW.ptn=()=>{
  const inb=inbox.map(s=>`<div class="pkc sq-inv"><b>📨 ${nmE(s.f)} mengajakmu belajar bareng</b><div class="m">${tgf(s.at)} • ${s.dur} menit • ${esc(SQ_TP[s.tp][0])}</div><div class="row" style="margin-top:8px"><button class="btn s" data-a="ivacc" data-v="${s.id}">✅ Terima</button><button class="ghost" data-a="ivdec" data-v="${s.id}">Tolak</button></div></div>`).join('');
  const lv=live.map(s=>{const o=other(s),left=Math.max(0,Math.round((s.end-now)/6e4)),started=now>=s.at;return `<div class="pkc sq-live"><b>🟢 Sesi bareng ${nmE(o)}</b><div class="m">${started?'Berlangsung, sisa '+left+' menit':'Mulai '+tgf(s.at)+' (boleh masuk lebih awal)'} • ${esc(SQ_TP[s.tp][0])}</div><div class="m">Kamu ${sqJoined(em(),s)?'✅ sudah masuk':'⬜ belum masuk'} • ${nmE(o)} ${sqJoined(o,s)?'✅ sudah masuk':'⬜ belum masuk'}</div><div class="row" style="margin-top:8px"><button class="btn s" data-a="${sqJoined(em(),s)?'rmopen':'ivjoin'}" data-v="${s.id}">🚪 ${sqJoined(em(),s)?'Buka':'Masuk'} ruang belajar</button></div></div>`}).join('');
  const ps=pkAll().filter(p=>p.wk===w),pd=ps.filter(p=>pkInfo(p).done).length;
- const mat=`<div class="pkc"><div class="row"><b>📦 Materi pekan ini (Minggu ke-${w})</b><span class="m">${pd}/${PKT_TARGET} tuntas</span></div>${pkBar(Math.min(100,pd/PKT_TARGET*100))}${ps.map(p=>{const i=pkInfo(p);return tile('var(--p'+((p.n||1)%2?2:4)+')',p.ico||'📦',esc(p.t),(p.tgl?tglL(p.tgl)+' • ':'')+(i.done?'✅ Tuntas':i.pct+'% • Pola '+i.pd+'/'+i.pl+' • Kata '+i.wok+'/'+i.wn),'sqpko',esc(p.id))}).join('')||'<div class="m">Belum ada paket pekan ini.</div>'}<button class="ghost" data-a="go" data-v="pkt" style="margin-top:8px">Semua materi</button></div>`;
+ const mat=`<div class="pkc"><div class="row"><b>📦 Materi pekan ini (Pekan ke-${w})</b><span class="m">${pd}/${PKT_TARGET} tuntas</span></div>${pkBar(Math.min(100,pd/PKT_TARGET*100))}${ps.map(p=>{const i=pkInfo(p);return tile('var(--p'+((p.n||1)%2?2:4)+')',p.ico||'📦',esc(p.t),(p.tgl?tglL(p.tgl)+' • ':'')+(i.done?'✅ Tuntas':i.pct+'% • Pola '+i.pd+'/'+i.pl+' • Kata '+i.wok+'/'+i.wn),'sqpko',esc(p.id))}).join('')||'<div class="m">Belum ada paket pekan ini.</div>'}<button class="ghost" data-a="go" data-v="pkt" style="margin-top:8px">Semua materi</button></div>`;
  const mis=`<div class="pkc"><b>🎯 Misi harian</b><div class="m">Tercentang otomatis dari belajarmu yang sebenarnya. Ketuk "Kerjakan" untuk langsung ke halamannya.</div>${ms.map(({c,m})=>{const go=SQ_GO[m.kind];return `<div class="sq-m${m.done?' dn':''}"><span>${m.done?'✅':(SQ_K[m.kind]||SQ_K.note)[0]}</span><div><b>${esc(sqTitle(c))}</b><div class="m">${m.note?(m.done?esc(m.t):'Tulis dengan kata-katamu sendiri'):m.cur+'/'+m.need}</div></div>${m.done?'':m.note?`<button class="btn s" data-a="pnote" data-v="${esc(c.id)}">Tulis</button>`:go?`<button class="btn s" data-a="${go[0]}" data-v="${go[1]}">Kerjakan ▶</button>`:''}</div>`}).join('')||'<div class="m">Developer belum membuat misi.</div>'}</div>`;
  const abs=`<div class="pkc"><b>🙋 Absen</b>${ab?`<div class="m" style="margin:6px 0">✅ Absen jam <b>${esc(ab)}</b>, skor kuis ${((me.abn||{})[k]||{}).s||0}%</div>`:`<div class="m" style="margin:6px 0">Syarat: minimal 1 misi selesai, lulus kuis 5 soal (80%), lalu tulis ringkasan belajar.</div><button class="btn" data-a="pabs">Mulai absen</button>`}</div>`;
  const others=sqPeople().filter(e=>e!==em()),loc=new Date(now-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
@@ -2441,11 +2392,10 @@ VIEW.pked=()=>{if(!IS_DEV()||!PE)return '<div class="card m">Khusus developer.</
  <label class="m">Catatan</label><textarea id="pe_n" rows="3">${esc(p.note||'')}</textarea>
  <label class="m">Lampiran PDF atau gambar (tempel link Google Drive, opsional)</label><input id="pe_l" value="${esc(p.ln||'')}" placeholder="https://drive.google.com/...">
  <div class="row" style="margin-top:10px"><button class="btn s" data-a="pesave">Simpan dan terbitkan</button><button class="ghost" data-a="go" data-v="pkt">Batal</button></div></div>`};
-const pkDev=()=>`<details class="pkc"${window.PKDEVO?' open':''} ontoggle="window.PKDEVO=this.open"><summary><b>🛠️ Kelola materi (developer)</b> <span class="m">• ketuk untuk membuka</span></summary><div class="m" style="margin-top:8px">Tambah atau perbaiki materi langsung di sini. Materi yang diterbitkan akan tampil untuk semua akun yang sudah disetujui.</div><button class="btn s" data-a="pked" data-v="">+ Tambah materi</button>${pkAll().map(p=>`<div class="tk"><span>${esc(p.t||p.id)} <span class="m">(minggu ${p.wk})</span></span><span><button class="pill" data-a="pked" data-v="${esc(p.id)}">Edit</button>${(PUB.paket||[]).some(z=>z.id===p.id)?` <button class="pill" data-a="pkdel" data-v="${esc(p.id)}">Hapus</button>`:''}</span></div>`).join('')}<details style="margin-top:8px"><summary class="m">Impor paket JSON</summary><p class="m">Bisa satu objek paket atau array berisi beberapa paket. Kolom wajib: <b>id, t, wk</b> (atau tgl). Sertakan tgl agar rentang pekan otomatis dibuat. Isi kosa, pola, adj, dan soal sebagai array; bagian yang tidak dipakai boleh dikosongkan.</p><a href="contoh-materi-pekan.json" target="_blank" rel="noopener">Lihat contoh JSON lengkap</a><textarea id="pkj" rows="12" placeholder='{"id":"pekan-01","t":"Perkenalan","wk":1,"kosa":[],"pola":[],"soal":[]}'></textarea><button class="btn s" data-a="pkimp">Validasi & terbitkan</button></details></details>`;
 function sqJadwal(){const pk=curPekan();if(!pk)return '';const t=fmt(new Date()),left=Math.round((new Date(pk.b+'T00:00:00')-new Date(t+'T00:00:00'))/864e5),rt=(S.pk||{})['x:tot'],done=!!(rt&&rt.last>=new Date(pk.b+'T00:00:00').getTime()),last=t>=pk.b;
  return `<div class="pkc${last&&!done?' sq-inv':''}"><b>🗓️ Pekan ke-${pk.wk}: ${tglL(pk.a)} sampai ${tglL(pk.b)}</b><div class="m">${left<0?'Pekan sudah berakhir':left===0?'Hari terakhir pekan ini!':'Sisa '+left+' hari'} • Review total ${tglL(pk.b)}: ${done?'✅ selesai':'⬜ belum'}</div>${last&&!done?tile('var(--p5)','🏁','Review Total Pekan ini','Semua materi pekan ini dalam satu latihan','sqq','x:tot'):''}</div>`}
 const _pk1=VIEW.pkt;
-VIEW.pkt=()=>{let h=_pk1();const i=h.indexOf('<div class="pkc pkt"><b>🛠️ Impor paket baru');if(i>=0)h=h.slice(0,i)+pkDev();return sqJadwal()+h};
+VIEW.pkt=()=>sqJadwal()+_pk1();
 const _pd1=VIEW.pkd;
 VIEW.pkd=()=>{const h=_pd1(),p=pkAll().find(x=>x.id===PKX.id);if(!p)return h;
  return h+(p.note?`<div class="pkc"><b>📝 Catatan</b><div class="m pre">${esc(p.note)}</div></div>`:'')+(/^https?:\/\//.test(p.ln||'')?`<div class="pkc"><a class="btn s" href="${esc(p.ln)}" target="_blank" rel="noopener">📎 Buka lampiran (PDF atau gambar)</a></div>`:'')+(IS_DEV()?`<button class="ghost" data-a="pked" data-v="${esc(p.id)}">✏️ Edit materi (perbaiki typo)</button>`:'')};
@@ -2511,14 +2461,14 @@ const NFUI=()=>`<div class="m" style="margin-top:12px">🔔 Pengingat belajar</d
 setInterval(nfCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nfCheck()});
 /* ----- struktur kalimat ringkas ----- */
 VIEW.gram=()=>{const q=(GS||'').trim().toLowerCase(),ws=pkWeeks().map((w,i)=>{const it=pkAll().filter(p=>p.wk===w).flatMap(p=>(p.pola||[]).map(x=>({p,x}))).filter(({x})=>!q||(x.p+' '+x.m+' '+x.e).toLowerCase().includes(q));
-  return it.length?`<details class="pkc sq-g"${i===0||q?' open':''}><summary><b>📦 Minggu ke-${w}</b> <span class="m">${it.length} pola</span></summary>${it.map(({p,x})=>gCard({p:x.p,m:x.m,e:x.e,ro:1,foot:`<button class="more" data-a="pko" data-v="${esc(p.id)}">Buka paket: ${esc(p.t)}</button>`})).join('')}</details>`:''}).join('');
+  return it.length?`<details class="pkc sq-g"${i===0||q?' open':''}><summary><b>📦 Pekan ke-${w}</b> <span class="m">${it.length} pola</span></summary>${it.map(({p,x})=>gCard({p:x.p,m:x.m,e:x.e,ro:1,foot:`<button class="more" data-a="pko" data-v="${esc(p.id)}">Buka paket: ${esc(p.t)}</button>`})).join('')}</details>`:''}).join('');
  return _g0().replace('<div id="gl">',ws+'<h3 class="sq-h">✍️ Catatan pribadi</h3><div id="gl">')};
 /* ----- tab Belajar ringkas ----- */
 VIEW.study=()=>{const n=S.vocab.length,wn=S.vocab.filter(v=>v.w).length,wd=n?S.vocab[Math.floor(Date.now()/864e5)%n]:null,dn=dupScan().length,
  g=(t,i,a)=>`<details class="pkc sq-g"><summary><b>${i} ${t}</b> <span class="m">${a.length} fitur</span></summary>${a.join('')}</details>`;
  return `<div class="ask">${CAT(64)}<div class="bubble">Mau belajar apa hari ini?</div></div>${FFC()}
  ${wd?`<div class="card"><span class="m">Kata hari ini</span><div class="row"><b style="font-size:1.6rem">${esc(wd.j)}</b><button class="ghost" data-a="say" data-v="${esc(wd.j)}">🔊</button></div><div>${esc(wd.r)} • ${esc(wd.m)}</div></div>`:''}
- ${tile('var(--p2)','📦','Paket Minggu','Materi dan target belajar pekan ini','go','pkt')}${tile('var(--p3)','🧠','Latihan hari ini','Latihan otomatis dari materi yang perlu diulang','quick','',n<2)}
+ ${tile('var(--p2)','📦','Paket Pekanan','Materi dan target belajar pekan ini','go','pkt')}${tile('var(--p3)','🧠','Latihan hari ini','Latihan otomatis dari materi yang perlu diulang','quick','',n<2)}
  ${g('Materi & catatan','📚',[tile('var(--p1)','📖','Kosakata','Flashcard, daftar kata, dan target hafalan','go','vmenu'),tile('var(--p2)','📝','Struktur Kalimat','Pola kalimat dari semua pekan dan catatan pribadi','go','gram'),tile('var(--p4)','📁','File Materi',(S.materials||[]).length+' berkas','go','materials')])}
  ${g('Latihan & alat','🎯',[tile('var(--p2)','🥋','Drill Sensei','Kata kerja, partikel, dan kata baru','sqq','x:drill'),tile('var(--p4)','🗣️','Nihongo Gym','Latihan cepat dan ngobrol dengan Yuki','imgo',''),tile('var(--p5)','🎮','Arena Game','Speed Run dan Pasangan Kilat','go','arena'),tile('var(--p1)','🎭','Misi Jepang','Roleplay situasi sehari-hari','go','misi'),tile('var(--p5)','🔁','Ulangi yang sering salah',wn<2?'Belum ada':wn+' kata','weak','',wn<2),tile('var(--p4)','⭐','Hafalkan target saya',tgs().length+' kata','tgrun','',tgs().length<2),tile('var(--p3)','🍅','Pomodoro','Timer fokus dan istirahat','sh','p'),tile('var(--p3)','📊','Evaluasi','Tes dan rapor kemampuan','go','evalh'),tile('var(--p5)','✅','Tugas',(S.tasks||[]).filter(t=>t.st!=='done').length+' belum','tks',''),tile('var(--p4)','🗺️','Jelajah Jepang','Peta dan fakta budaya','go','jelajah'),tile('var(--p1)','🔎','Cek duplikat',dn?dn+' kemungkinan dobel':'Rapi','go','dups')])}`}
 /* ----- aksi ----- */
@@ -2933,7 +2883,7 @@ VIEW.home=()=>{const x=LVN(S.xp),st=streak(),hf=S.vocab.filter(mst).length,l=S.l
  <p class="m" style="text-align:center">${CL?(SYNC==='err'?'Gagal menyimpan ke akun. Data tetap aman di perangkat ini.':'Datamu tersimpan di perangkat ini dan di akun '+esc(ACC.email)+'.'):SYNC==='load'?'Memuat data dari akun...':'Masuk dengan Google supaya datamu tersimpan di akun.'}</p>`};
 /* --- Belajar: 3 tab, kartu poster; fitur serupa dilebur --- */
 let TB='materi',SB='pkt';
-const SUB=[['pkt','Paket Minggu'],['list','Kosakata'],['gram','Pola Kalimat'],['materials','Berkas'],['tasks','Tugas']];
+const SUB=[['pkt','Paket Pekanan'],['list','Kosakata'],['gram','Pola Kalimat'],['materials','Berkas'],['tasks','Tugas']];
 const seg=(a,c,act)=>`<div class="seg">${a.map(([k,n])=>`<button class="${c===k?'on':''}" data-a="${act}" data-v="${k}">${n}</button>`).join('')}</div>`;
 const pc=(ic,t,s,a,v,c,dis,w)=>`<button class="pst${w?' w':''}" style="--c:${c}" data-a="${a}" data-v="${v}"${dis?' disabled':''}><i>${ic}</i><b>${t}</b><span>${s}</span></button>`;
 VIEW.study=()=>{const n=S.vocab.length,wn=S.vocab.filter(v=>v.w).length;let b='';
@@ -3056,10 +3006,10 @@ const WA_NUMBER='6285947753955';
   const t=document.createElement('div');try{t.innerHTML=oh()}catch(e){}t.querySelectorAll('.stories,.pcard').forEach(e=>e.remove());
   let eps=[];try{eps=pkAll().slice(-6).reverse()}catch(e){}
   return `<div class="nx-top"><div class="nx-br">${HEAD}Komori</div><div class="nx-tr"><button class="nx-ib" data-a="thm" aria-label="Ganti tema">${ic(dk?'sun':'moon')}</button><button class="nx-ib" data-a="epf" aria-label="Ubah profil">${ic('user')}</button></div></div>
-  <div class="nx-sr">${STO.filter(s=>s[1]!=='Squad'||sq).map(s=>`<button class="nx-s" data-a="${s[2]}" data-v="${s[3]}"><i><b>${s[0]}</b></i>${s[1]}</button>`).join('')}</div>
+  <div class="nx-sr">${STO.filter(s=>['Yuki','Misi','Game'].includes(s[1])).map(s=>`<button class="nx-s" data-a="${s[2]}" data-v="${s[3]}"><i><b>${s[0]}</b></i>${s[1]}</button>`).join('')}</div>
   <section class="nx-pc"><div class="nx-cv" style="background:${cov}"><button data-a="wpo">🎨 Wallpaper</button></div><div class="nx-bd">
   <div class="nx-hr"><div class="nx-av"><b>${esc(S.set.av||'🐱')}</b></div><div class="nx-st"><div><b>${st}</b><span>Streak</span></div><div><b>${hf}</b><span>Kata hafal</span></div><div><b>${l.a?Math.round(l.c/l.a*100):0}%</b><span>Akurasi</span></div></div></div>
-  <div class="nx-nm">${esc((ACC&&ACC.name)||'Teman baru')} · Lv ${x.l} ${esc(RK(x.l))}</div><div class="nx-bio">${esc(S.set.mot||'Sedikit demi sedikit, lama-lama jadi bisa.')}<br><span id="gr"></span> <span id="clk"></span> <span id="dt"></span></div>
+  <div class="nx-nm">${esc((ACC&&ACC.name)||'Teman baru')} · Lv ${x.l} ${esc(RK(x.l))}</div><div class="nx-bio">${esc(S.set.mot||'Sedikit demi sedikit, lama-lama jadi bisa.')}</div>
   ${WPO?`<div class="wps">${WP.map((q,i)=>`<button class="sw" style="background:${q.b}" data-a="wp" data-v="${i}" aria-label="${q.n}"></button>`).join('')}<label class="sw">📷<input type="file" id="wpf" accept="image/*" hidden></label></div>`:''}
   <div class="nx-xp"><i style="width:${x.cur/x.need*100}%"></i></div><div class="nx-ac"><button class="btn" data-a="go" data-v="study">Mulai belajar</button><button class="ghost" data-a="epf">Ubah profil</button></div></div></section>
   ${eps.length?`<div class="nx-h">Lanjut belajar<span>geser →</span></div><div class="nx-eps">${eps.map((p,i)=>`<button class="nx-ep" style="--e:${EC[i%5]}" data-a="go" data-v="pkt"><small>Pekan ${esc(String(p.wk||''))}</small><b>${esc(p.t||p.id)}</b><em>Buka materi ›</em></button>`).join('')}</div>`:''}
@@ -3674,7 +3624,7 @@ html.ku body[data-v=home] .l2-menu .nx-s i b{display:none}
  html.ku body #pm{top:auto!important;left:auto!important;right:88px!important;bottom:28px!important;height:auto!important;max-height:44px;padding:9px 16px}
  html.ku body #fab{right:28px!important;bottom:28px!important}
  html.ku body[data-v=home] .htabs{position:static}
- html.ku body[data-v=home] .l2-hi{display:none}
+ html.ku body[data-v=home] .l2-hi{display:block}
  html.ku body[data-v=home] .l2-menu{grid-template-columns:repeat(8,minmax(0,1fr))!important;background:var(--cd);border:1px solid var(--ln);border-radius:26px;padding:18px 12px!important;margin:6px 0 24px}
  html.ku body .nx-top{margin-bottom:14px;justify-content:flex-end}
  html.ku body.hasnav .nx-top .nx-br{display:none}
@@ -3874,10 +3824,9 @@ VIEW.home=()=>{const html=old();try{
  const name=((t.querySelector('.nx-nm')||{}).textContent||'').split('·')[0].trim();
  const hi=document.createElement('div');hi.className='l2-hi';hi.innerHTML='<h1></h1><p></p>';
  hi.firstChild.textContent='Halo'+(name?', '+name:'')+'!';
- hi.lastChild.textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ hi.lastChild.innerHTML=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' • <span class="hi-jam">'+jamKini()+'</span>';
  if(top)top.after(hi);
  if(menu){menu.classList.add('l2-menu');
-  menu.insertAdjacentHTML('beforeend',[['quick','','Latihan'],['go','study','Belajar'],['kded','','Atur']].map(a=>'<button class="nx-s" data-a="'+a[0]+'" data-v="'+a[1]+'"><i></i>'+a[2]+'</button>').join(''));
   menu.querySelectorAll('.nx-s').forEach(b=>{const k=KEY[b.dataset.v]||KEY[b.dataset.a],i=b.querySelector('i');if(k&&i){i.innerHTML=ic(k[0]);i.style.setProperty('--c',k[1])}})}
  return t.innerHTML}catch(e){console.warn(e);return html}};
 const d0=draw;draw=function(){const r=d0.apply(this,arguments);
@@ -3984,7 +3933,7 @@ VIEW.gram=()=>{LP=[];const q=(GS||'').trim().toLowerCase();
  let ws=pkWeeks().slice();if(GO==='old')ws.reverse();
  const sec=ws.map((w,i)=>{let it=pkAll().filter(p=>p.wk===w).flatMap(p=>(p.pola||[]).map(x=>({p,x}))).filter(({x})=>!q||(x.p+' '+x.m+' '+x.e).toLowerCase().includes(q));
   if(GO==='az')it.sort((a,b)=>a.x.p.localeCompare(b.x.p,'ja'));
-  return it.length?`<details class="lp-w"${i===0||q?' open':''}><summary class="lp-h"><span>Minggu ke-${w}</span><small>${it.length} pola ▾</small></summary>${it.map(({p,x})=>card(p,x,`<button class="ghost lp-sub" data-a="pko" data-v="${esc(p.id)}">Buka paket: ${esc(p.t)}</button>`)).join('')}</details>`:''}).join('');
+  return it.length?`<details class="lp-w"${i===0||q?' open':''}><summary class="lp-h"><span>Pekan ke-${w}</span><small>${it.length} pola ▾</small></summary>${it.map(({p,x})=>card(p,x,`<button class="ghost lp-sub" data-a="pko" data-v="${esc(p.id)}">Buka paket: ${esc(p.t)}</button>`)).join('')}</details>`:''}).join('');
  return _g0().replace('<div id="gl">',sec+'<h3 class="sq-h">✍️ Catatan pribadi</h3><div id="gl">')};
 
 const d0=VIEW.pkd;
@@ -3995,7 +3944,7 @@ VIEW.pkd=()=>{LP=[];let h=d0();const p=pkAll().find(x=>x.id===PKX.id);if(!p)retu
 
 const k0=VIEW.pkt;
 VIEW.pkt=()=>{const t=document.createElement('template');t.innerHTML=k0();const r=t.content;let last;
- [...r.querySelectorAll('.pkc')].forEach(w=>{const tiles=[...w.querySelectorAll(':scope>.tile[data-a="pko"]')];if(!tiles.length||!/^Minggu ke-/.test(w.querySelector('.row b')?.textContent||''))return;
+ [...r.querySelectorAll('.pkc')].forEach(w=>{const tiles=[...w.querySelectorAll(':scope>.tile[data-a="pko"]')];if(!tiles.length||!/^Pekan ke-/.test(w.querySelector('.row b')?.textContent||''))return;
   const row=w.querySelector('.row');
   let h=`<div class="lp-h"><span>${row.querySelector('b').innerHTML}</span><small>${row.querySelector('.m').innerHTML}</small></div>`;
   tiles.forEach(el=>{const p=pkAll().find(x=>x.id===el.dataset.v);if(!p)return;const i=pkInfo(p);
@@ -4005,6 +3954,147 @@ VIEW.pkt=()=>{const t=document.createElement('template');t.innerHTML=k0();const 
  if(hub&&last){const m=hub.querySelector(':scope>.m');if(m){const d=document.createElement('details');d.innerHTML='<summary class="m">Cara hitung target</summary>';m.replaceWith(d);d.appendChild(m)}last.after(hub)}
  return t.innerHTML};
 try{draw()}catch(e){console.warn(e)}
+})();
+</script>
+<style id="komori-ui">
+@media(min-width:900px){html.ku body .dgrid>.dl,html.ku body .dgrid>.dr{display:block!important}}
+
+html body #bn button{font-size:.66rem!important;flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:6px 2px!important}
+html body #bn button>:not(i),html body #bn button span{display:block!important;opacity:1!important;visibility:visible!important;width:auto!important;max-width:none!important}
+html body .wrap{padding-bottom:170px!important}
+html body #pm{top:calc(14px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;padding:6px 10px!important;font-size:.72rem!important;white-space:nowrap}
+html body .nx-sr{display:grid!important;grid-template-columns:repeat(4,1fr)!important;overflow:visible!important}
+.nx-sr .nx-s:nth-child(1) i{border-color:#7cc4ff!important;color:#7cc4ff!important}
+.nx-sr .nx-s:nth-child(2) i{border-color:#ffd166!important;color:#ffd166!important}
+.nx-sr .nx-s:nth-child(3) i{border-color:#7ee0a1!important;color:#7ee0a1!important}
+.nx-sr .nx-s:nth-child(4) i{border-color:#ff8fb8!important;color:#ff8fb8!important}
+.nx-sr .nx-s i svg{color:inherit!important}
+#devfab{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:50%;border:0;background:#ff8fb8;color:#2a2030;font-size:2rem;line-height:1;z-index:60;display:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.lock #devfab,body.inchat #devfab{display:none!important}
+.tgx{float:right;border:0;background:none;color:inherit;font-size:1.2rem;padding:0 0 4px 10px}
+
+
+html body .cbar span button{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap;padding:9px 14px!important;min-height:40px;font-size:.85rem!important}
+html body .cbar span button svg{width:18px!important;height:18px!important;margin:0!important;flex:none}
+html body .lp-i{display:grid!important;place-items:center!important;padding:0!important;width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;line-height:1!important;flex:none}
+html body .lp-i>*{margin:0!important;display:block}
+#xs{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#xs .bx{width:100%;max-width:480px;max-height:82vh;overflow:auto;overscroll-behavior:contain;background:#241d33;color:#f3eefc;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#xs .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+#xs button,#xs input,#xs textarea{font:inherit;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px}
+#xs .op{display:block;width:100%;text-align:left;margin-bottom:8px}
+#xs input,#xs textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+#xs .rw{display:flex;align-items:center;gap:8px;padding:6px 0}#xs .rw span{flex:1}#xs .rw button{padding:6px 10px}
+#xs .hn{touch-action:none;cursor:grab;user-select:none;font-size:1.2rem;padding:4px 8px}
+#xs .drag{background:rgba(255,143,184,.22);border-radius:12px}
+#xs summary{padding:10px 0;cursor:pointer}#xs h4{margin:12px 0 2px;opacity:.7;font-size:.8rem}
+.pktab{display:flex;gap:8px;margin:4px 0 12px}.pktab button{flex:1}
+.wpen{display:flex;justify-content:flex-end;margin:-8px 0 4px}.wpen button{background:transparent;border:1px solid rgba(160,150,190,.35);border-radius:50%;width:38px;height:38px;color:inherit;opacity:.75;font-size:1rem}
+
+main .lp-h{cursor:pointer;padding:10px 0}main .lp-h::after{content:attr(data-ar);margin-left:auto;padding-left:8px}.lanjut{display:block;width:100%;margin:4px 0 10px;padding:13px!important;white-space:normal}.ulang .card{margin-bottom:10px}
+.ksum{cursor:pointer;padding:12px 4px;font-weight:700}#pkcari{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:rgba(160,150,190,.12);border:1px solid rgba(160,150,190,.3);border-radius:14px;padding:11px 14px;margin:0 0 10px}
+</style>
+<script id="komori-ui-js">
+function jamKini(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+setInterval(()=>document.querySelectorAll('.hi-jam').forEach(e=>{const t=jamKini();if(e.textContent!==t)e.textContent=t}),1000);
+/* Komori UI tambahan: 1) tombol + & kotak target, 2) panel materi, widget, tab latihan, 3) lanjut belajar, lipat pekan, bagian kosakata */
+
+/* 1 */
+;(function(){
+ const b=document.createElement('button');b.id='devfab';b.type='button';b.textContent='+';b.setAttribute('aria-label','Tambah materi (developer)');document.body.appendChild(b);
+ const pv=VIEW.pkt;VIEW.pkt=function(){const t=document.createElement('div');t.innerHTML=pv.apply(this,arguments);
+  let hide=0;try{hide=localStorage.getItem('komori-tgx')}catch(e){}
+  t.querySelectorAll('.ask').forEach(a=>{const q=a.querySelector('.bubble');if(q&&q.textContent.includes('Target tiap pekan')){if(hide)a.remove();else q.insertAdjacentHTML('afterbegin','<button type="button" class="tgx" aria-label="Tutup">×</button>')}});
+  return t.innerHTML};
+ document.addEventListener('click',e=>{const x=e.target.closest('.tgx');if(!x)return;e.stopPropagation();try{localStorage.setItem('komori-tgx','1')}catch(e){}x.closest('.ask').remove()},true);
+ function sync(){const on=IS_DEV()&&['home','study','pkt','pkd'].includes(V);b.style.display=on?'block':'none';const f=document.getElementById('fab');if(f&&on)f.style.display='none'}
+ const d=draw;draw=function(){d.apply(this,arguments);sync()};
+ setInterval(sync,1000);
+})();
+
+/* 2 */
+;(function(){
+ const close=()=>document.getElementById('xs')?.remove();
+ function sheet(title,body){close();const d=document.createElement('div');d.id='xs';d.innerHTML='<div class="bx"><div class="hd"><span>'+title+'</span><button type="button" data-x="close" aria-label="Tutup">×</button></div><div class="in">'+body+'</div></div>';document.body.appendChild(d);return d}
+ /* developer */
+ const menu=()=>sheet('Tambah materi','<button class="op" data-x="file">📁 Upload file JSON</button><input type="file" id="xf" accept=".json,application/json" hidden><button class="op" data-x="paste">📋 Tempel teks JSON</button><button class="op" data-x="manual">✍️ Isi manual</button><button class="op" data-x="list">✏️ Edit materi</button>');
+ function list(){const ws={};pkAll().forEach(p=>(ws[p.wk]=ws[p.wk]||[]).push(p));
+  sheet('Edit materi','<input id="xq" type="search" placeholder="Cari judul…">'+Object.keys(ws).sort((a,b)=>b-a).map((w,i)=>'<details'+(i?'':' open')+'><summary>Pekan '+w+' ('+ws[w].length+')</summary>'+ws[w].map(p=>'<div class="rw it"><span>'+esc(p.t||p.id)+'</span><button data-x="edit" data-id="'+esc(p.id)+'">Edit</button>'+((PUB.paket||[]).some(z=>z.id===p.id)?'<button data-x="del" data-id="'+esc(p.id)+'">Hapus</button>':'')+'</div>').join('')+'</details>').join(''))}
+ const run=()=>{const n=(PUB.paket||[]).length,v=document.getElementById('pkj').value;ACT.pkimp();let ids=[];try{ids=[].concat(JSON.parse(v)).map(x=>x.id)}catch(e){}if(ids.length&&ids.every(id=>(PUB.paket||[]).some(z=>z.id===id)))close()};
+ const paste=v=>{const d=sheet('Impor JSON','<textarea id="pkj" rows="9" placeholder="Tempel JSON paket di sini"></textarea><button class="op" data-x="pub">Validasi & terbitkan</button>');d.querySelector('#pkj').value=v||''};
+ document.getElementById('devfab').onclick=menu;
+ /* widget */
+ const N={kelas:'🏫 Jadwal kelas',lvl:'🏅 Kartu profil',quick:'🚀 Pintasan',eps:'📚 Lanjut belajar',quest:'🎯 Misi harian',today:'📈 Progres hari ini',kata:'🌱 Kosakata',fakta:'💡 Tahukah kamu',task:'✅ Tugas',eval:'🧪 Evaluasi & lencana',jejak:'⏱️ Jejak langkah',cal:'🗓️ Kalender',tr:'🌐 Penerjemah'};
+ const G=[['Atas (urutan tetap)',['lvl','quick','eps'],0],['Hari ini',['kelas','quest','today','kata'],1],['Tab Ringkas',['fakta','task','eval'],1],['Lainnya (tab sendiri)',['jejak','cal','tr'],0]];
+ const kd=()=>{S.set.kd=S.set.kd||{};const k=S.set.kd;k.o=k.o||[];k.on=k.on||{};Object.keys(N).forEach(x=>{if(!k.o.includes(x))k.o.push(x)});return k};
+ const del=()=>S.set.wdel=S.set.wdel||[],cus=()=>S.set.wcus=S.set.wcus||[];
+ const done=()=>{save();const y=scrollY;draw();scrollTo(0,y)};
+ function widgets(){const k=kd(),row=(id,name,on,drag)=>'<div class="rw" data-k="'+id+'">'+(drag?'<i class="hn" aria-label="Geser">☰</i>':'')+'<span style="'+(on?'':'opacity:.45')+'">'+name+'</span><button data-x="hide" data-id="'+id+'" aria-label="Sembunyikan atau tampilkan">'+(on?'👁':'🚫')+'</button><button data-x="rm" data-id="'+id+'" aria-label="Hapus">🗑</button></div>';
+  const gone=k.o.filter(x=>N[x]&&del().includes(x)),old=document.querySelector('#xs .bx'),y=old?old.scrollTop:0;
+  sheet('Atur widget',G.map(g=>'<h4>'+g[0]+'</h4><div class="gp">'+k.o.filter(x=>g[1].includes(x)&&!del().includes(x)).map(x=>row(x,N[x],k.on[x]!==false,g[2])).join('')+'</div>').join('')
+  +'<h4>Widget buatanmu</h4><div class="gp">'+cus().map(c=>row(c.id,'📝 '+esc(c.t),!c.off,1)).join('')+'</div><h4>Tambah widget</h4>'+gone.map(x=>'<button class="op" data-x="back" data-id="'+x+'">+ '+N[x]+'</button>').join('')+'<input id="wt" maxlength="40" placeholder="Judul catatan"><textarea id="wx" rows="2" placeholder="Isi catatan"></textarea><button class="op" data-x="new">+ Tambah widget catatan</button>').querySelector('.bx').scrollTop=y}
+ let dr=null;
+ document.addEventListener('pointerdown',e=>{const h=e.target.closest('#xs .hn');if(!h)return;dr=h.parentElement;dr.classList.add('drag');h.setPointerCapture(e.pointerId);e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const o=[...dr.parentElement.children].find(r=>{const b=r.getBoundingClientRect();return r!==dr&&e.clientY>b.top&&e.clientY<b.bottom});if(o){const after=dr.compareDocumentPosition(o)&4;dr.parentElement.insertBefore(dr,after?o.nextSibling:o);dr.querySelector('.hn').setPointerCapture(e.pointerId)}});
+ const drop=()=>{if(!dr)return;const ids=[...dr.parentElement.children].map(r=>r.dataset.k),k=kd();
+  if(N[ids[0]]){let i=0;k.o=k.o.map(x=>ids.includes(x)?ids[i++]:x)}else S.set.wcus=ids.map(id=>cus().find(c=>c.id===id));
+  dr.classList.remove('drag');dr=null;done()};
+ document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-a=kded]')){e.stopPropagation();e.preventDefault();widgets();return}
+  const t=e.target.closest('[data-x]');if(e.target.id==='xs'){close();return}if(!t)return;e.stopPropagation();const x=t.dataset.x,id=t.dataset.id,c=cus().find(z=>z.id===id);
+  if(x==='close')close();else if(x==='file')document.getElementById('xf').click();else if(x==='paste')paste();else if(x==='pub')run();
+  else if(x==='manual'){close();ACT.pked('')}else if(x==='list')list();else if(x==='edit'){close();ACT.pked(id)}else if(x==='del'){ACT.pkdel(id);setTimeout(list,50)}
+  else if(x==='tab'){window.PKTAB=id;draw();scrollTo(0,0)}
+  else{const k=kd();
+   if(x==='hide'){if(c)c.off=!c.off;else k.on[id]=k.on[id]===false}
+   if(x==='rm'){if(c){if(!confirm('Hapus widget ini?'))return;S.set.wcus=cus().filter(z=>z!==c)}else{del().push(id);k.on[id]=false}}
+   if(x==='back'){S.set.wdel=del().filter(z=>z!==id);k.on[id]=true}
+   if(x==='new'){const n=document.getElementById('wt').value.trim();if(!n){toast('Isi judulnya dulu','📝');return}cus().push({id:'c'+Date.now(),t:n,x:document.getElementById('wx').value.trim()})}
+   done();widgets()}
+ },true);
+ document.addEventListener('change',e=>{if(e.target.id!=='xf')return;const f=e.target.files[0];if(!f)return;f.text().then(v=>{paste(v)})});
+ document.addEventListener('input',e=>{if(e.target.id!=='xq')return;const q=e.target.value.toLowerCase();document.querySelectorAll('#xs details').forEach(d=>{let n=0;d.querySelectorAll('.it').forEach(r=>{const m=r.querySelector('span').textContent.toLowerCase().includes(q);r.style.display=m?'':'none';n+=m});d.style.display=n?'':'none';if(q)d.open=true})});
+ const hv=VIEW.home;VIEW.home=function(){const t=document.createElement('div');t.innerHTML=hv.apply(this,arguments);
+  t.querySelectorAll('[data-a=kded],#kdp').forEach(e=>e.remove());
+  const a=t.querySelector('.nx-sr')||t.querySelector('.nx-top');if(a)a.insertAdjacentHTML('afterend','<div class="wpen"><button type="button" data-a="kded" aria-label="Atur widget">✏️</button></div>');
+  const h=cus().filter(c=>!c.off).map(c=>'<div class="card"><b>📝 '+esc(c.t)+'</b><div class="m pre">'+esc(c.x)+'</div></div>').join('');t.insertAdjacentHTML('beforeend',h);return t.innerHTML};
+ setInterval(()=>{const w=document.querySelector('.wpen'),m=document.querySelector('main .nx-sr');if(w&&m&&m.nextElementSibling!==w)m.after(w)},200);
+ const pv=VIEW.pkt;VIEW.pkt=function(){const t=document.createElement('div');t.innerHTML=pv.apply(this,arguments);
+  const hub=[...t.querySelectorAll('.pkc')].find(e=>/Pusat Latihan/.test(e.firstElementChild?.textContent||''));if(!hub)return t.innerHTML;
+  const L=window.PKTAB==='lat',bar='<div class="pktab">'+[['mat','📦 Materi'],['lat','🎯 Pusat latihan']].map(k=>'<button type="button" class="'+((k[0]==='lat')===L?'btn':'ghost')+'" data-x="tab" data-id="'+k[0]+'">'+k[1]+'</button>').join('')+'</div>';
+  if(L)return bar+hub.outerHTML;hub.remove();return bar+t.innerHTML};
+})();
+
+/* 3 */
+;(function(){
+ const op=ACT.pko;ACT.pko=function(id){S.set.last=id;save();window.KO={0:1};return op.apply(this,arguments)};
+ const el=h=>{const t=document.createElement('div');t.innerHTML=h;return t};
+ const pd=VIEW.pkd;VIEW.pkd=function(){const t=el(pd.apply(this,arguments));
+  const box=[...t.querySelectorAll('.pkc')].find(e=>/Kosakata \(/.test(e.firstElementChild?.textContent||''));
+  if(box){const rows=[...box.querySelectorAll('tr[data-a=say]')],N=12;
+   if(rows.length>15){const head=box.firstElementChild,O=window.KO||{0:1};let h='';
+    for(let i=0;i<rows.length;i+=N){const g=rows.slice(i,i+N),ok=g.filter(r=>r.querySelector('.kok')).length,n=i/N;
+     h+='<details data-ko="'+n+'"'+(O[n]?' open':'')+'><summary class="ksum">Bagian '+(n+1)+' • '+ok+'/'+g.length+' dikuasai'+(ok===g.length?' ✅':'')+'</summary><div class="bar"><i style="width:'+ok/g.length*100+'%"></i></div><table style="width:100%">'+g.map(r=>r.outerHTML).join('')+'</table></details>'}
+    box.innerHTML=head.outerHTML+h}}
+  return t.innerHTML};
+ document.addEventListener('toggle',e=>{const n=e.target.dataset&&e.target.dataset.ko;if(n!=null)(window.KO=window.KO||{})[n]=e.target.open?1:0},true);
+ let Q='';const WO={};
+ const fold=()=>{const hs=[...document.querySelectorAll('main .lp-h')];if(!hs.length)return;const num=h=>+h.textContent.replace(/[^0-9]+/,' ').trim().split(/\D/)[0],max=Math.max(...hs.map(num));
+  if(!document.getElementById('pkcari')){hs[0].insertAdjacentHTML('beforebegin','<input id="pkcari" type="search" placeholder="Cari materi…">');document.getElementById('pkcari').value=Q}
+  hs.forEach(h=>{const n=num(h),open=Q?true:(WO[n]??n===max);let c=h.nextElementSibling,any=false;
+   while(c&&c.classList.contains('lp-card')){const hit=!Q||c.textContent.toLowerCase().includes(Q);any=any||hit;c.style.display=open&&hit?'':'none';c=c.nextElementSibling}
+   h.style.display=any?'':'none';h.dataset.n=n;h.dataset.ar=open?'▾':'▸'})};
+ document.addEventListener('click',e=>{const h=e.target.closest('main .lp-h');if(!h)return;const n=h.dataset.n;WO[n]=h.dataset.ar==='▸';fold()});
+ document.addEventListener('input',e=>{if(e.target.id!=='pkcari')return;Q=e.target.value.toLowerCase();fold()});
+ const d0=draw;draw=function(){d0.apply(this,arguments);if(V==='pkt')fold()};
+ setInterval(()=>{if(V==='pkt')fold()},200);
+ setInterval(()=>{if(V!=='home')return;const at=document.querySelector('main .wpen')||document.querySelector('main .nx-sr');if(!at||document.querySelector('main .ulang'))return;let h='';
+  try{const all=pkAll(),open=all.filter(x=>!pkInfo(x).done),x=open.find(z=>z.id===S.set.last)||open.sort((a,b)=>b.wk-a.wk||(a.n||1)-(b.n||1))[0];
+   if(x)h+='<button type="button" class="btn lanjut" data-a="pko" data-v="'+esc(x.id)+'">▶ Lanjut: '+esc(x.t)+' ('+pkInfo(x).pct+'%)</button>';
+   const w=S.vocab.filter(v=>v.w&&!mst(v)).sort((a,b)=>b.w-a.w).slice(0,5);
+   if(w.length)h+='<div class="card"><b>🔁 '+w.length+' kata untuk diulang</b><div class="m">'+w.map(v=>esc(v.j)+' = '+esc(v.m)).join('<br>')+'</div><button type="button" class="btn s" data-a="weak">Ulangi sekarang</button></div>'}catch(e){console.warn(e)}
+  if(h)at.insertAdjacentHTML('afterend','<div class="ulang">'+h+'</div>')},200);
 })();
 </script>
 </body></html>
